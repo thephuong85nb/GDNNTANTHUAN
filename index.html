@@ -536,58 +536,6 @@
         state.ktxPrice = DATA.ktx_price;
         document.getElementById("ktxInput").value = DATA.ktx_price;
         render();
-
-    // --- Authentication matching sheet 'TaiKhoan' in Excel ---
-    const DEFAULT_USERS = [
-      { username: "admin", password: "admin123", fullName: "Quản trị viên", role: "Admin" },
-      { username: "phuongtt", password: "123456", fullName: "Trần Thế Phương", role: "Tổ phó" },
-      { username: "baotv", password: "123456", fullName: "Trần Văn Bảo", role: "Tổ phó" },
-      { username: "giaovu", password: "123456", fullName: "Bộ phận Giáo vụ", role: "Viewer" },
-    ];
-    const AUTH_SESSION_KEY = "tan_thuan_auth_user_v1";
-
-    function applyAuthUI(user) {
-      const overlay = document.getElementById("loginOverlay");
-      const pill = document.getElementById("userPill");
-      const nameEl = document.getElementById("currentUserName");
-      if (user) {
-        overlay.style.display = "none";
-        pill.style.display = "inline-flex";
-        nameEl.textContent = `${user.fullName} (${user.role})`;
-      } else {
-        overlay.style.display = "flex";
-        pill.style.display = "none";
-        nameEl.textContent = "";
-      }
-    }
-
-    const savedUserRaw = sessionStorage.getItem(AUTH_SESSION_KEY);
-    if (savedUserRaw) {
-      try { applyAuthUI(JSON.parse(savedUserRaw)); } catch (e) { applyAuthUI(null); }
-    } else {
-      applyAuthUI(null);
-    }
-
-    document.getElementById("loginForm").onsubmit = (e) => {
-      e.preventDefault();
-      const u = document.getElementById("loginUser").value.trim();
-      const p = document.getElementById("loginPass").value;
-      const errEl = document.getElementById("loginError");
-      const found = DEFAULT_USERS.find(x => x.username === u && x.password === p);
-      if (!found) {
-        errEl.textContent = "Sai tên đăng nhập hoặc mật khẩu.";
-        return;
-      }
-      errEl.textContent = "";
-      sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(found));
-      applyAuthUI(found);
-    };
-
-    document.getElementById("logoutBtn").onclick = () => {
-      sessionStorage.removeItem(AUTH_SESSION_KEY);
-      document.getElementById("loginPass").value = "";
-      applyAuthUI(null);
-    };
       };
     }
 
@@ -867,6 +815,59 @@
         alert("Lỗi khi lưu lên Google Sheets: " + err.message);
       }
     }
+
+
+    // --- Authentication matching sheet 'TaiKhoan' in Excel ---
+    const DEFAULT_USERS = [
+      { username: "admin", password: "admin123", fullName: "Quản trị viên", role: "Admin" },
+      { username: "phuongtt", password: "123456", fullName: "Trần Thế Phương", role: "Tổ phó" },
+      { username: "baotv", password: "123456", fullName: "Trần Văn Bảo", role: "Tổ phó" },
+      { username: "giaovu", password: "123456", fullName: "Bộ phận Giáo vụ", role: "Viewer" },
+    ];
+    const AUTH_SESSION_KEY = "tan_thuan_auth_user_v1";
+
+    function applyAuthUI(user) {
+      const overlay = document.getElementById("loginOverlay");
+      const pill = document.getElementById("userPill");
+      const nameEl = document.getElementById("currentUserName");
+      if (user) {
+        overlay.style.display = "none";
+        pill.style.display = "inline-flex";
+        nameEl.textContent = `${user.fullName} (${user.role})`;
+      } else {
+        overlay.style.display = "flex";
+        pill.style.display = "none";
+        nameEl.textContent = "";
+      }
+    }
+
+    const savedUserRaw = sessionStorage.getItem(AUTH_SESSION_KEY);
+    if (savedUserRaw) {
+      try { applyAuthUI(JSON.parse(savedUserRaw)); } catch (e) { applyAuthUI(null); }
+    } else {
+      applyAuthUI(null);
+    }
+
+    document.getElementById("loginForm").onsubmit = (e) => {
+      e.preventDefault();
+      const u = document.getElementById("loginUser").value.trim();
+      const p = document.getElementById("loginPass").value;
+      const errEl = document.getElementById("loginError");
+      const found = DEFAULT_USERS.find(x => x.username === u && x.password === p);
+      if (!found) {
+        errEl.textContent = "Sai tên đăng nhập hoặc mật khẩu.";
+        return;
+      }
+      errEl.textContent = "";
+      sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(found));
+      applyAuthUI(found);
+    };
+
+    document.getElementById("logoutBtn").onclick = () => {
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+      document.getElementById("loginPass").value = "";
+      applyAuthUI(null);
+    };
 
     function render() {
       const all = computeAllSummary();
