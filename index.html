@@ -1,0 +1,2677 @@
+<!DOCTYPE html>
+<html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý Đào tạo &amp; Phân công Giảng dạy — TT GDNN-GDTX Tân Thuận — VS2.18</title>
+  <style>
+    :root {
+      --primary: #1f4e78;
+      --primary-2: #2f5597;
+      --accent: #375623;
+      --purple: #5b4b8a;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --border: #dce2ea;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      padding: 18px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    header h1 { margin: 0; font-size: 19px; font-weight: 700; }
+    header p { margin: 4px 0 0; font-size: 13px; opacity: 0.9; }
+    .ktx-box {
+      background: rgba(255,255,255,0.16);
+      padding: 8px 14px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .ktx-box input {
+      width: 120px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: none;
+      font-weight: 700;
+      text-align: right;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      padding: 12px 24px 0;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 9px 15px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      border-radius: 6px 6px 0 0;
+    }
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: #eef3f9;
+    }
+    main { padding: 20px 24px 40px; max-width: 1560px; margin: 0 auto; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .kpi .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+    .kpi .val { font-size: 21px; font-weight: 700; color: var(--primary); margin-top: 6px; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .toolbar-left { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    input[type="text"], select, button {
+      padding: 8px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      background: #fff;
+    }
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #eef3f9;
+      color: var(--primary);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th {
+      background: var(--primary);
+      color: #fff;
+      padding: 9px 8px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      border: 1px solid #355f87;
+      white-space: nowrap;
+    }
+    th.gv-h { background: var(--purple); }
+    th.ktx-h { background: var(--accent); }
+    td {
+      padding: 7px 8px;
+      border: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tr:nth-child(even) td { background: #f9fbfe; }
+    tr.total-row td {
+      background: #e6eef8;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .ctr { text-align: center; }
+    td input.cell-num {
+      width: 68px;
+      padding: 4px 6px;
+      text-align: center;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      background: #fffbeb;
+      font-weight: 600;
+    }
+    td select.cell-gv {
+      width: 155px;
+      padding: 4px;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      background: #f5f3ff;
+      font-size: 12px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .b-ok { background: #dcfce7; color: #166534; }
+    .b-warn { background: #fef9c3; color: #854d0e; }
+    .b-over { background: #fee2e2; color: #991b1b; }
+    .b-none { background: #f1f5f9; color: #475569; }
+    .month-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .m-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .m-chip.active { background: var(--purple); color: #fff; border-color: var(--purple); }
+
+    .report-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-left: 5px solid var(--primary);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+    .report-card h3 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      color: var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .report-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .r-stat {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .r-stat .r-lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .r-stat .r-val { font-size: 17px; font-weight: 700; color: var(--primary); margin-top: 4px; }
+    .r-stat.accent .r-val { color: var(--accent); }
+    .r-stat.purple .r-val { color: var(--purple); }
+    .report-lists {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 12px;
+    }
+    .r-list-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+    .r-list-box .r-title {
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 6px;
+      font-size: 12.5px;
+    }
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tag {
+      background: #e0ecff;
+      color: #1e3a8a;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .tag.gv {
+      background: #ede9fe;
+      color: #4c1d95;
+    }
+
+    #loginOverlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #1f4e78 0%, #2f5597 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+    .login-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 390px;
+      border-radius: 14px;
+      padding: 28px 26px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28);
+    }
+    .login-card h2 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      color: var(--primary);
+      text-align: center;
+    }
+    .login-card p.sub {
+      margin: 0 0 18px;
+      font-size: 12.5px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .login-field { margin-bottom: 14px; }
+    .login-field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+    .login-field input {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13.5px;
+    }
+    #loginBtn {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    #loginBtn:hover { background: var(--primary-2); }
+    #loginError {
+      color: #b91c1c;
+      font-size: 12.5px;
+      margin-top: 10px;
+      text-align: center;
+      min-height: 18px;
+    }
+    .user-pill {
+      background: rgba(255,255,255,0.18);
+      padding: 6px 12px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+    #logoutBtn {
+      background: #fee2e2;
+      color: #991b1b;
+      border: none;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .readonly-banner {
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+    }
+    body.is-readonly input.cell-num,
+    body.is-readonly select.cell-gv,
+    body.is-readonly #ktxInput {
+      pointer-events: none;
+      opacity: 0.72;
+      background: #f1f5f9 !important;
+    }
+    body.is-readonly #saveSheetsBtn,
+    body.is-readonly #resetBtn {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .course-admin-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .course-admin-box h4 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      color: var(--primary);
+    }
+    .course-form-grid {
+      display: grid;
+      grid-template-columns: 2fr 1.1fr 0.9fr 0.8fr 0.8fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+    @media (max-width: 1024px) {
+      .course-form-grid { grid-template-columns: 1fr 1fr; }
+    }
+    td input.cell-course {
+      width: 100%;
+      min-width: 90px;
+      padding: 4px 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      background: #fffbeb;
+      font-size: 12px;
+    }
+    td input.cell-course-sm {
+      width: 78px;
+      padding: 4px 6px;
+      text-align: center;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      background: #fffbeb;
+      font-size: 12px;
+    }
+    td select.cell-course-type {
+      padding: 4px;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      background: #eef3f9;
+      font-size: 12px;
+    }
+
+    .badge-xkld {
+      background: #dbeafe;
+      color: #1d4ed8;
+      border: 1px solid #93c5fd;
+    }
+    .badge-ktx {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+    .open-class-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .open-class-card h3 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      color: var(--primary);
+    }
+    .open-class-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+    .open-class-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    .open-class-field input,
+    .open-class-field select {
+      width: 100%;
+    }
+    .open-class-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      padding-top: 6px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .open-class-checks label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    button.danger-sm {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+    }
+    .summary-pill {
+      background: #eef3f9;
+      color: var(--primary);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .summary-pill.xkld {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    .summary-pill.ktx {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    button.edit-sm {
+      background: #e0ecff;
+      color: #1e3a8a;
+      border: 1px solid #93c5fd;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-right: 4px;
+    }
+    .xkld-report-card {
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
+      border-left: 5px solid #1d4ed8;
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-top: 16px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+    .xkld-report-card h3 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      color: #1e3a8a;
+    }
+    .xkld-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .edit-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9998;
+      padding: 16px;
+    }
+    .edit-modal-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 720px;
+      border-radius: 12px;
+      padding: 22px 24px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+    }
+    .edit-modal-card h3 {
+      margin: 0 0 14px;
+      color: var(--primary);
+      font-size: 16px;
+    }
+
+    footer.app-footer {
+      max-width: 1560px;
+      margin: 0 auto 28px;
+      padding: 12px 24px;
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+    }
+    footer.app-footer a {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    footer.app-footer a:hover {
+      text-decoration: underline;
+    }
+
+    .gh-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+    .gh-modal-card {
+      background: #ffffff;
+      color: var(--text);
+      width: 100%;
+      max-width: 540px;
+      border-radius: 12px;
+      padding: 22px 24px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.3);
+    }
+    .gh-modal-card h3 {
+      margin: 0 0 8px;
+      color: var(--primary);
+      font-size: 16px;
+    }
+    .gh-modal-card p.note {
+      margin: 0 0 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .gh-field { margin-bottom: 11px; }
+    .gh-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    .gh-field input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 13px;
+    }
+    .gh-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 600px) { .gh-grid-2 { grid-template-columns: 1fr; } }
+
+    td input.cell-gv-txt {
+      width: 150px;
+      padding: 4px 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      background: #fffbeb;
+      font-size: 12px;
+    }
+    td input.cell-gv-num {
+      width: 82px;
+      padding: 4px 6px;
+      text-align: center;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      background: #fffbeb;
+      font-weight: 600;
+      font-size: 12px;
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+  <div id="loginOverlay" style="display: none;">
+    <div class="login-card">
+      <h2>ĐĂNG NHẬP HỆ THỐNG</h2>
+      <p class="sub">Quản lý Đào tạo &amp; Phân công Giảng dạy — TT GDNN-GDTX Tân Thuận</p>
+      <form id="loginForm">
+        <div class="login-field">
+          <label for="loginUser">Tên người dùng</label>
+          <input id="loginUser" type="text" placeholder="Ví dụ: admin" autocomplete="username" required="">
+        </div>
+        <div class="login-field">
+          <label for="loginPass">Mật khẩu</label>
+          <input id="loginPass" type="password" placeholder="Nhập mật khẩu" autocomplete="current-password" required="">
+        </div>
+        <button id="loginBtn" type="submit">Đăng nhập</button>
+        <div id="loginError"></div>
+      </form>
+    </div>
+  </div>
+
+  <header>
+    <div>
+      <h1>ỨNG DỤNG QUẢN LÝ ĐÀO TẠO &amp; PHÂN CÔNG GIẢNG DẠY — TT GDNN-GDTX TÂN THUẬN</h1>
+      <p>Tổ Giáo dục nghề nghiệp - tháng 12-2026</p>
+    </div>
+    <div class="ktx-box">
+      <label for="ktxInput">Lưu trú KTX (VNĐ/HV/tháng):</label>
+      <input id="ktxInput" type="number" step="10000" value="600000">
+    </div>
+  
+    <div class="ktx-box" style="flex-wrap:wrap;">
+      <input id="sheetsUrlInput" type="text" placeholder="Dán Web App URL Google Sheets..." style="width:240px;padding:5px 8px;border-radius:6px;border:none;font-size:12px;">
+      <button type="button" id="loadSheetsBtn" style="padding:5px 10px;border-radius:6px;border:none;background:#e2e8f0;color:#0f172a;font-weight:600;cursor:pointer;">Tải từ Sheets</button>
+      <button type="button" id="saveSheetsBtn" style="padding:5px 10px;border-radius:6px;border:none;background:#dcfce7;color:#14532d;font-weight:700;cursor:pointer;">Lưu lên Sheets</button>
+      <span id="sheetsStatus" style="font-size:12px;opacity:0.95;">Chưa nối Sheets</span>
+      <button type="button" id="pushGithubBtn" style="padding: 5px 10px; border-radius: 6px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; background: rgb(254, 243, 199); color: rgb(146, 64, 14); font-weight: 700; cursor: pointer; opacity: 1;">Cập nhật</button>
+    </div>
+
+  
+    <div class="user-pill" id="userPill" style="display: inline-flex;">
+      <span id="currentUserName">Quản trị viên (Được phép thao tác)</span>
+      <button type="button" id="logoutBtn">Đăng xuất</button>
+    </div>
+
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn" data-tab="dashboard">Tổng quan 12 tháng</button>
+    <button class="tab-btn" data-tab="months">Thống kê theo tháng</button>
+    <button class="tab-btn active" data-tab="teachers">Giờ chuẩn &amp; Phân công GV</button>
+    <button class="tab-btn" data-tab="courses">Danh mục ngành &amp; Học phí</button>
+    <button class="tab-btn" data-tab="openclass" id="openClassTabBtn" style="display: inline-block;">Mở lớp</button>
+  </div>
+
+  <main>
+    <div class="readonly-banner" id="readonlyBanner" style="display: none;">Chế độ chỉ xem (Viewer).</div>
+    <div class="kpi-grid" id="kpiGrid">
+        <div class="kpi"><div class="label">Tổng học viên (12 tháng)</div><div class="val">77 HV</div></div>
+        <div class="kpi"><div class="label">Tổng số lớp dự kiến</div><div class="val">5 lớp</div></div>
+        <div class="kpi"><div class="label">Tổng giờ dạy phân công</div><div class="val">285 giờ</div></div>
+        <div class="kpi"><div class="label">Tổng học phí</div><div class="val">49.550.000 đ</div></div>
+        <div class="kpi"><div class="label">Tổng lưu trú KTX</div><div class="val">46.200.000 đ</div></div>
+        <div class="kpi" style="border-left: 4px solid var(--purple); background: #f5f3ff;"><div class="label" style="color: var(--purple);">Tổng tiền thu được</div><div class="val" style="color: var(--purple);">95.750.000 đ</div></div>
+        <div class="kpi" style="border-left: 4px solid #1d4ed8;"><div class="label">Lớp / HV XKLD</div><div class="val" style="color:#1d4ed8;">5 lớp / 77 HV</div></div>
+        <div class="kpi" style="border-left: 4px solid var(--accent);"><div class="label">Lớp / HV có lưu trú KTX</div><div class="val" style="color:var(--accent);">5 lớp / 77 HV</div></div>
+        <div class="kpi" style="border-left: 4px solid #1d4ed8; background: #eff6ff;"><div class="label" style="color:#1d4ed8;">Tổng tiền XKLD (HP + KTX)</div><div class="val" style="color:#1d4ed8;">95.750.000 đ</div></div>
+      </div>
+    <div id="tabContent">
+        <div class="toolbar">
+          <div class="toolbar-left"><strong>Giờ chuẩn &amp; Phân công giáo viên</strong></div>
+          <div class="toolbar-left">
+            <span class="badge badge-xkld">Có thể sửa Định mức, Chức vụ, Giảm trừ, Đã dạy 2026</span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>STT</th><th>Họ và tên giáo viên</th><th>Chức vụ</th><th>Định mức</th>
+                <th>Số giờ giảm trừ</th><th>Số giờ đã dạy năm 2026</th><th>Còn phải dạy</th>
+                <th class="gv-h">Tổng giờ phân công</th><th class="gv-h">Chênh lệch</th><th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody>
+          <tr>
+            <td class="ctr">1</td>
+            <td><strong>Phạm Thị Liên</strong></td>
+            <td class="ctr"><input class="cell-gv-txt" type="text" data-idx="0" data-field="role" value="Tổ trưởng"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.5" data-idx="0" data-field="quota" value="72.1"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="0" data-field="reduction" value="0"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="0" data-field="taught2026" value="0"></td>
+            <td class="ctr"><strong>72.1</strong></td>
+            <td class="ctr"><strong>0.0</strong></td>
+            <td class="ctr">-72.1</td>
+            <td class="ctr"><span class="badge b-none">Không có lớp mở</span></td>
+          </tr>
+        
+          <tr>
+            <td class="ctr">2</td>
+            <td><strong>Trần Thế Phương</strong></td>
+            <td class="ctr"><input class="cell-gv-txt" type="text" data-idx="1" data-field="role" value="Tổ phó"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.5" data-idx="1" data-field="quota" value="92.7"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="1" data-field="reduction" value="0"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="1" data-field="taught2026" value="0"></td>
+            <td class="ctr"><strong>92.7</strong></td>
+            <td class="ctr"><strong>0.0</strong></td>
+            <td class="ctr">-92.7</td>
+            <td class="ctr"><span class="badge b-none">Không có lớp mở</span></td>
+          </tr>
+        
+          <tr>
+            <td class="ctr">3</td>
+            <td><strong>Trần Văn Bảo</strong></td>
+            <td class="ctr"><input class="cell-gv-txt" type="text" data-idx="2" data-field="role" value="Tổ phó"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.5" data-idx="2" data-field="quota" value="92.7"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="2" data-field="reduction" value="0"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="2" data-field="taught2026" value="0"></td>
+            <td class="ctr"><strong>92.7</strong></td>
+            <td class="ctr"><strong>0.0</strong></td>
+            <td class="ctr">-92.7</td>
+            <td class="ctr"><span class="badge b-none">Không có lớp mở</span></td>
+          </tr>
+        
+          <tr>
+            <td class="ctr">4</td>
+            <td><strong>Nguyễn Thị Ngọc Hà</strong></td>
+            <td class="ctr"><input class="cell-gv-txt" type="text" data-idx="3" data-field="role" value="Giáo viên may"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.5" data-idx="3" data-field="quota" value="515"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="3" data-field="reduction" value="187"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="3" data-field="taught2026" value="0"></td>
+            <td class="ctr"><strong>328.0</strong></td>
+            <td class="ctr"><strong>60.0</strong></td>
+            <td class="ctr">-268.0</td>
+            <td class="ctr"><span class="badge b-warn">Chưa đủ định mức</span></td>
+          </tr>
+        
+          <tr>
+            <td class="ctr">5</td>
+            <td><strong>Trần Thị Hồng Giang</strong></td>
+            <td class="ctr"><input class="cell-gv-txt" type="text" data-idx="4" data-field="role" value="Giáo viên nữ công, thẩm mỹ"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.5" data-idx="4" data-field="quota" value="515"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="4" data-field="reduction" value="103"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="4" data-field="taught2026" value="0"></td>
+            <td class="ctr"><strong>412.0</strong></td>
+            <td class="ctr"><strong>0.0</strong></td>
+            <td class="ctr">-412.0</td>
+            <td class="ctr"><span class="badge b-none">Không có lớp mở</span></td>
+          </tr>
+        
+          <tr>
+            <td class="ctr">6</td>
+            <td><strong>Phạm Thị Diệu Bích</strong></td>
+            <td class="ctr"><input class="cell-gv-txt" type="text" data-idx="5" data-field="role" value="Giáo viên tin học"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.5" data-idx="5" data-field="quota" value="515"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="5" data-field="reduction" value="187"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="5" data-field="taught2026" value="0"></td>
+            <td class="ctr"><strong>328.0</strong></td>
+            <td class="ctr"><strong>0.0</strong></td>
+            <td class="ctr">-328.0</td>
+            <td class="ctr"><span class="badge b-none">Không có lớp mở</span></td>
+          </tr>
+        
+          <tr>
+            <td class="ctr">7</td>
+            <td><strong>Nguyễn Xuân Vũ Hoài</strong></td>
+            <td class="ctr"><input class="cell-gv-txt" type="text" data-idx="6" data-field="role" value="Giáo viên tin học"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.5" data-idx="6" data-field="quota" value="515"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="6" data-field="reduction" value="168"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="6" data-field="taught2026" value="0"></td>
+            <td class="ctr"><strong>347.0</strong></td>
+            <td class="ctr"><strong>0.0</strong></td>
+            <td class="ctr">-347.0</td>
+            <td class="ctr"><span class="badge b-none">Không có lớp mở</span></td>
+          </tr>
+        
+          <tr>
+            <td class="ctr">8</td>
+            <td><strong>Dương Văn Ngọc</strong></td>
+            <td class="ctr"><input class="cell-gv-txt" type="text" data-idx="7" data-field="role" value="Giáo viên điện - điện tử"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.5" data-idx="7" data-field="quota" value="515"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="7" data-field="reduction" value="187"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="7" data-field="taught2026" value="0"></td>
+            <td class="ctr"><strong>328.0</strong></td>
+            <td class="ctr"><strong>45.0</strong></td>
+            <td class="ctr">-283.0</td>
+            <td class="ctr"><span class="badge b-warn">Chưa đủ định mức</span></td>
+          </tr>
+        
+          <tr>
+            <td class="ctr">9</td>
+            <td><strong>Lê Phát Đạt</strong></td>
+            <td class="ctr"><input class="cell-gv-txt" type="text" data-idx="8" data-field="role" value="Giáo viên điện - điện tử"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.5" data-idx="8" data-field="quota" value="515"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="8" data-field="reduction" value="84"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="8" data-field="taught2026" value="0"></td>
+            <td class="ctr"><strong>431.0</strong></td>
+            <td class="ctr"><strong>45.0</strong></td>
+            <td class="ctr">-386.0</td>
+            <td class="ctr"><span class="badge b-warn">Chưa đủ định mức</span></td>
+          </tr>
+        
+          <tr>
+            <td class="ctr">10</td>
+            <td><strong>Phan Minh Hiển</strong></td>
+            <td class="ctr"><input class="cell-gv-txt" type="text" data-idx="9" data-field="role" value="Giáo viên điện - điện tử"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.5" data-idx="9" data-field="quota" value="515"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="9" data-field="reduction" value="245.25"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="9" data-field="taught2026" value="0"></td>
+            <td class="ctr"><strong>269.8</strong></td>
+            <td class="ctr"><strong>0.0</strong></td>
+            <td class="ctr">-269.8</td>
+            <td class="ctr"><span class="badge b-none">Không có lớp mở</span></td>
+          </tr>
+        
+          <tr>
+            <td class="ctr">11</td>
+            <td><strong>Nguyễn Trung Nghĩa</strong></td>
+            <td class="ctr"><input class="cell-gv-txt" type="text" data-idx="10" data-field="role" value="Giáo viên điện - điện tử"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.5" data-idx="10" data-field="quota" value="515"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="10" data-field="reduction" value="161.25"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="10" data-field="taught2026" value="0"></td>
+            <td class="ctr"><strong>353.8</strong></td>
+            <td class="ctr"><strong>45.0</strong></td>
+            <td class="ctr">-308.8</td>
+            <td class="ctr"><span class="badge b-warn">Chưa đủ định mức</span></td>
+          </tr>
+        
+          <tr>
+            <td class="ctr">12</td>
+            <td><strong>Lưu Thanh Tuấn</strong></td>
+            <td class="ctr"><input class="cell-gv-txt" type="text" data-idx="11" data-field="role" value="Giáo viên điện - điện tử"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.5" data-idx="11" data-field="quota" value="515"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="11" data-field="reduction" value="245.25"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="11" data-field="taught2026" value="0"></td>
+            <td class="ctr"><strong>269.8</strong></td>
+            <td class="ctr"><strong>90.0</strong></td>
+            <td class="ctr">-179.8</td>
+            <td class="ctr"><span class="badge b-warn">Chưa đủ định mức</span></td>
+          </tr>
+        
+          <tr>
+            <td class="ctr">13</td>
+            <td><strong>Đặng Hoài Nam</strong></td>
+            <td class="ctr"><input class="cell-gv-txt" type="text" data-idx="12" data-field="role" value="Giáo viên điện - điện tử"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.5" data-idx="12" data-field="quota" value="515"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="12" data-field="reduction" value="84"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="12" data-field="taught2026" value="0"></td>
+            <td class="ctr"><strong>431.0</strong></td>
+            <td class="ctr"><strong>0.0</strong></td>
+            <td class="ctr">-431.0</td>
+            <td class="ctr"><span class="badge b-none">Không có lớp mở</span></td>
+          </tr>
+        
+          <tr>
+            <td class="ctr">14</td>
+            <td><strong>Trần Thị Bích Hạnh</strong></td>
+            <td class="ctr"><input class="cell-gv-txt" type="text" data-idx="13" data-field="role" value="Giáo viên thẩm mỹ"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.5" data-idx="13" data-field="quota" value="515"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="13" data-field="reduction" value="0"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="13" data-field="taught2026" value="0"></td>
+            <td class="ctr"><strong>515.0</strong></td>
+            <td class="ctr"><strong>0.0</strong></td>
+            <td class="ctr">-515.0</td>
+            <td class="ctr"><span class="badge b-none">Không có lớp mở</span></td>
+          </tr>
+        
+          <tr>
+            <td class="ctr">15</td>
+            <td><strong>Lê Thiêm Vinh</strong></td>
+            <td class="ctr"><input class="cell-gv-txt" type="text" data-idx="14" data-field="role" value="Giáo viên Hàn"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.5" data-idx="14" data-field="quota" value="515"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="14" data-field="reduction" value="84"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="14" data-field="taught2026" value="0"></td>
+            <td class="ctr"><strong>431.0</strong></td>
+            <td class="ctr"><strong>0.0</strong></td>
+            <td class="ctr">-431.0</td>
+            <td class="ctr"><span class="badge b-none">Không có lớp mở</span></td>
+          </tr>
+        
+          <tr>
+            <td class="ctr">16</td>
+            <td><strong>Huỳnh Văn Hoàng Dũng</strong></td>
+            <td class="ctr"><input class="cell-gv-txt" type="text" data-idx="15" data-field="role" value="Giáo viên Tiện, Phay"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.5" data-idx="15" data-field="quota" value="515"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="15" data-field="reduction" value="187"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="15" data-field="taught2026" value="0"></td>
+            <td class="ctr"><strong>328.0</strong></td>
+            <td class="ctr"><strong>0.0</strong></td>
+            <td class="ctr">-328.0</td>
+            <td class="ctr"><span class="badge b-none">Không có lớp mở</span></td>
+          </tr>
+        
+          <tr>
+            <td class="ctr">17</td>
+            <td><strong>Phạm Phương Thông</strong></td>
+            <td class="ctr"><input class="cell-gv-txt" type="text" data-idx="16" data-field="role" value="Giáo viên Tiện, Phay"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.5" data-idx="16" data-field="quota" value="515"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="16" data-field="reduction" value="168"></td>
+            <td class="ctr"><input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="16" data-field="taught2026" value="0"></td>
+            <td class="ctr"><strong>347.0</strong></td>
+            <td class="ctr"><strong>0.0</strong></td>
+            <td class="ctr">-347.0</td>
+            <td class="ctr"><span class="badge b-none">Không có lớp mở</span></td>
+          </tr>
+        </tbody>
+          </table>
+        </div>
+      </div>
+  </main>
+
+  <footer class="app-footer">
+    <span>Thông tin ứng dụng: Ứng dụng nội bộ tổ Giáo dục nghề nghiệp - Trung tâm Giáo dục nghề nghiệp - giáo dục thường xuyên Tân Thuận</span>
+    <span>Liên hệ kỹ thuật: <a href="tel:0986000606">0986.000.606</a> · Link App: <a href="https://thephuong85nb.github.io/GDNNTANTHUAN/" target="_blank" rel="noopener noreferrer">https://thephuong85nb.github.io/GDNNTANTHUAN/</a></span>
+  </footer>
+
+
+<div class="edit-modal-backdrop" id="editClassModal" style="display: none;">
+    <div class="edit-modal-card">
+      <h3>Chỉnh sửa thông tin lớp mở</h3>
+      <form id="editClassForm">
+        <input type="hidden" id="editOcIdx" value="0">
+        <div class="open-class-grid">
+          <div class="open-class-field">
+            <label for="editOcMonth">Tháng kế hoạch</label>
+            <select id="editOcMonth"><option value="1" selected="">Tháng 1</option><option value="2">Tháng 2</option><option value="3">Tháng 3</option><option value="4">Tháng 4</option><option value="5">Tháng 5</option><option value="6">Tháng 6</option><option value="7">Tháng 7</option><option value="8">Tháng 8</option><option value="9">Tháng 9</option><option value="10">Tháng 10</option><option value="11">Tháng 11</option><option value="12">Tháng 12</option></select>
+          </div>
+          <div class="open-class-field" style="grid-column: span 2;">
+            <label for="editOcCourse">Ngành / nghề mở lớp</label>
+            <select id="editOcCourse"><option value="Kỹ thuật lập trình và vận hành máy CNC" data-sec="Sơ cấp">Kỹ thuật lập trình và vận hành máy CNC — Sơ cấp</option><option value="Vận hành máy tiện" data-sec="Sơ cấp">Vận hành máy tiện — Sơ cấp</option><option value="Sửa chữa điện dân dụng" data-sec="Sơ cấp">Sửa chữa điện dân dụng — Sơ cấp</option><option value="Sửa chữa điện công nghiệp" data-sec="Sơ cấp">Sửa chữa điện công nghiệp — Sơ cấp</option><option value="Sửa chữa điện tử dân dụng" data-sec="Sơ cấp">Sửa chữa điện tử dân dụng — Sơ cấp</option><option value="Sửa chữa điện lạnh" data-sec="Sơ cấp">Sửa chữa điện lạnh — Sơ cấp</option><option value="Tin học ứng dụng" data-sec="Sơ cấp">Tin học ứng dụng — Sơ cấp</option><option value="Vận hành xe nâng" data-sec="Sơ cấp">Vận hành xe nâng — Sơ cấp</option><option value="May dân dụng" data-sec="Sơ cấp">May dân dụng — Sơ cấp</option><option value="May công nghiệp" data-sec="Sơ cấp">May công nghiệp — Sơ cấp</option><option value="Kỹ thuật cắt, thiết kế tạo mẫu tóc" data-sec="Sơ cấp">Kỹ thuật cắt, thiết kế tạo mẫu tóc — Sơ cấp</option><option value="Kỹ thuật chăm sóc và tạo mẫu móng" data-sec="Sơ cấp">Kỹ thuật chăm sóc và tạo mẫu móng — Sơ cấp</option><option value="Kỹ thuật trang điểm" data-sec="Sơ cấp">Kỹ thuật trang điểm — Sơ cấp</option><option value="Kỹ thuật vận hành máy tiện CNC" data-sec="Nghề khác">Kỹ thuật vận hành máy tiện CNC — Nghề khác</option><option value="Kỹ thuật vận hành máy phay CNC" data-sec="Nghề khác">Kỹ thuật vận hành máy phay CNC — Nghề khác</option><option value="Tiện cơ bản – Mô-đun 1" data-sec="Nghề khác">Tiện cơ bản – Mô-đun 1 — Nghề khác</option><option value="Tiện cơ bản – Mô-đun 2" data-sec="Nghề khác">Tiện cơ bản – Mô-đun 2 — Nghề khác</option><option value="Tiện cơ bản – Mô-đun 3" data-sec="Nghề khác">Tiện cơ bản – Mô-đun 3 — Nghề khác</option><option value="Hàn điện căn bản" data-sec="Nghề khác">Hàn điện căn bản — Nghề khác</option><option value="Hàn TIG - MIG" data-sec="Nghề khác">Hàn TIG - MIG — Nghề khác</option><option value="Bồi dưỡng và xác nhận bậc thợ Hàn 3/7" data-sec="Nghề khác">Bồi dưỡng và xác nhận bậc thợ Hàn 3/7 — Nghề khác</option><option value="An toàn điện" data-sec="Nghề khác">An toàn điện — Nghề khác</option><option value="Lắp đặt điện (chiếu sáng)" data-sec="Nghề khác">Lắp đặt điện (chiếu sáng) — Nghề khác</option><option value="Lắp đặt tủ điện" data-sec="Nghề khác">Lắp đặt tủ điện — Nghề khác</option><option value="Lắp đặt mạch điện điều khiển" data-sec="Nghề khác">Lắp đặt mạch điện điều khiển — Nghề khác</option><option value="Điện lạnh dân dụng" data-sec="Nghề khác">Điện lạnh dân dụng — Nghề khác</option><option value="Bảo dưỡng, vệ sinh máy lạnh" data-sec="Nghề khác">Bảo dưỡng, vệ sinh máy lạnh — Nghề khác</option><option value="Lập trình nhúng IoT và ứng dụng" data-sec="Nghề khác">Lập trình nhúng IoT và ứng dụng — Nghề khác</option><option value="Lập trình PLC (LOGO)" data-sec="Nghề khác">Lập trình PLC (LOGO) — Nghề khác</option><option value="Kỹ thuật linh kiện điện tử và đo kiểm mạch cơ bản" data-sec="Nghề khác">Kỹ thuật linh kiện điện tử và đo kiểm mạch cơ bản — Nghề khác</option><option value="Tin học văn phòng" data-sec="Nghề khác">Tin học văn phòng — Nghề khác</option><option value="Thiết kế mẫu CorelDraw" data-sec="Nghề khác">Thiết kế mẫu CorelDraw — Nghề khác</option><option value="Xử lý ảnh Photoshop" data-sec="Nghề khác">Xử lý ảnh Photoshop — Nghề khác</option><option value="Kỹ thuật lắp ráp và sửa chữa máy tính" data-sec="Nghề khác">Kỹ thuật lắp ráp và sửa chữa máy tính — Nghề khác</option><option value="Chuyên đề sử dụng tin học cơ bản và ứng dụng AI trong đời sống" data-sec="Nghề khác">Chuyên đề sử dụng tin học cơ bản và ứng dụng AI trong đời sống — Nghề khác</option><option value="Cắt may trang phục nữ căn bản" data-sec="Nghề khác">Cắt may trang phục nữ căn bản — Nghề khác</option><option value="Cắt may áo sơ mi, quần tây nữ" data-sec="Nghề khác">Cắt may áo sơ mi, quần tây nữ — Nghề khác</option><option value="May ráp quần tây, áo sơ mi" data-sec="Nghề khác">May ráp quần tây, áo sơ mi — Nghề khác</option><option value="Cắt may váy, đầm" data-sec="Nghề khác">Cắt may váy, đầm — Nghề khác</option><option value="Sử dụng máy may công nghiệp" data-sec="Nghề khác">Sử dụng máy may công nghiệp — Nghề khác</option><option value="Kỹ thuật chăm sóc tóc" data-sec="Nghề khác">Kỹ thuật chăm sóc tóc — Nghề khác</option><option value="Thiết kế tạo mẫu tóc" data-sec="Nghề khác">Thiết kế tạo mẫu tóc — Nghề khác</option><option value="Kỹ thuật làm móng" data-sec="Nghề khác">Kỹ thuật làm móng — Nghề khác</option><option value="Trang điểm và chăm sóc móng" data-sec="Nghề khác">Trang điểm và chăm sóc móng — Nghề khác</option><option value="Trang điểm căn bản" data-sec="Nghề khác">Trang điểm căn bản — Nghề khác</option><option value="Trang điểm cô dâu kiểu Việt" data-sec="Nghề khác">Trang điểm cô dâu kiểu Việt — Nghề khác</option><option value="Trang điểm cô dâu kiểu nước ngoài" data-sec="Nghề khác">Trang điểm cô dâu kiểu nước ngoài — Nghề khác</option><option value="Kỹ thuật chế biến món ăn (nấu ăn đãi tiệc)" data-sec="Nghề khác">Kỹ thuật chế biến món ăn (nấu ăn đãi tiệc) — Nghề khác</option><option value="Pha chế thức uống (hệ bồi dưỡng ngắn hạn)" data-sec="Nghề khác">Pha chế thức uống (hệ bồi dưỡng ngắn hạn) — Nghề khác</option></select>
+          </div>
+          <div class="open-class-field">
+            <label for="editOcStudents">Số lượng học viên</label>
+            <input id="editOcStudents" type="number" min="1" required="">
+          </div>
+          <div class="open-class-field">
+            <label for="editOcTeacher">Giáo viên giảng dạy</label>
+            <select id="editOcTeacher"><option value="">-- Chọn giáo viên --</option><option value="Phạm Thị Liên">Phạm Thị Liên</option><option value="Trần Thế Phương">Trần Thế Phương</option><option value="Trần Văn Bảo">Trần Văn Bảo</option><option value="Nguyễn Thị Ngọc Hà">Nguyễn Thị Ngọc Hà</option><option value="Trần Thị Hồng Giang">Trần Thị Hồng Giang</option><option value="Phạm Thị Diệu Bích">Phạm Thị Diệu Bích</option><option value="Nguyễn Xuân Vũ Hoài">Nguyễn Xuân Vũ Hoài</option><option value="Dương Văn Ngọc">Dương Văn Ngọc</option><option value="Lê Phát Đạt">Lê Phát Đạt</option><option value="Phan Minh Hiển">Phan Minh Hiển</option><option value="Nguyễn Trung Nghĩa">Nguyễn Trung Nghĩa</option><option value="Lưu Thanh Tuấn">Lưu Thanh Tuấn</option><option value="Đặng Hoài Nam">Đặng Hoài Nam</option><option value="Trần Thị Bích Hạnh">Trần Thị Bích Hạnh</option><option value="Lê Thiêm Vinh">Lê Thiêm Vinh</option><option value="Huỳnh Văn Hoàng Dũng">Huỳnh Văn Hoàng Dũng</option><option value="Phạm Phương Thông">Phạm Phương Thông</option></select>
+          </div>
+          <div class="open-class-field">
+            <label for="editOcStart">Thời gian khai giảng</label>
+            <input id="editOcStart" type="date" required="">
+          </div>
+          <div class="open-class-field">
+            <label for="editOcEnd">Thời gian kết thúc</label>
+            <input id="editOcEnd" type="date" required="">
+          </div>
+        </div>
+        <div class="open-class-checks" style="margin-top:14px;justify-content:space-between;">
+          <div style="display:flex;gap:18px;flex-wrap:wrap;">
+            <label><input id="editOcXkld" type="checkbox"> Lớp XKLD (xuất khẩu lao động)</label>
+            <label><input id="editOcKtx" type="checkbox"> Lưu trú KTX</label>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="secondary" id="cancelEditOcBtn">Hủy</button>
+            <button type="submit" class="primary">Lưu chỉnh sửa</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <div class="gh-modal-backdrop" id="githubConfigModal" style="display: none;">
+    <div class="gh-modal-card">
+      <h3>Cập nhật lên file HTML</h3>
+      <p class="note">
+        Chỉ dành cho tài khoản <strong>admin</strong> và <strong>phuongtt</strong>. Hệ thống sẽ nhúng toàn bộ dữ liệu hiện tại (<code>months</code>, <code>soCap</code>, <code>ngheKhac</code>, <code>ktxPrice</code>, <code>openClasses</code>) vào trực tiếp file <code>index.html</code> (hoặc tải file HTML đã cập nhật về máy / đẩy qua GitHub API).
+      </p>
+      <form id="githubConfigForm">
+        <div class="gh-grid-2">
+          <div class="gh-field">
+            <label for="ghOwner">Owner / Tài khoản</label>
+            <input id="ghOwner" type="text" value="thephuong85nb" required="">
+          </div>
+          <div class="gh-field">
+            <label for="ghRepo">Repository</label>
+            <input id="ghRepo" type="text" value="GDNNTANTHUAN" required="">
+          </div>
+        </div>
+        <div class="gh-grid-2">
+          <div class="gh-field">
+            <label for="ghBranch">Nhánh (Branch)</label>
+            <input id="ghBranch" type="text" value="main" required="">
+          </div>
+          <div class="gh-field">
+            <label for="ghPath">Đường dẫn tệp dữ liệu</label>
+            <input id="ghPath" type="text" value="index.html" required="">
+          </div>
+        </div>
+        <div class="gh-field">
+          <label for="ghToken">GitHub Token (PAT)</label>
+          <input id="ghToken" type="password" placeholder="github_pat_... (bỏ trống nếu chỉ tải file HTML về máy)">
+        </div>
+        <div class="gh-field">
+          <label for="ghMessage">Nội dung commit</label>
+          <input id="ghMessage" type="text" value="Update VET management data from web app" required="">
+        </div>
+        <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:14px;">
+          <button type="button" class="secondary" id="cancelGhModalBtn">Hủy</button>
+          <button type="button" class="secondary" id="downloadUpdatedHtmlBtn" style="background:#dcfce7;color:#14532d;border-color:#86efac;">Tải file</button>
+          <button type="submit" class="primary" id="confirmGhPushBtn">Cập nhật Github</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const DATA = {"center":"Trung tâm GDNN - GDTX Tân Thuận","decision":"108/QĐ-GDNN-GDTX (05/12/2026)","ktx_price":600000,"so_cap":[{"stt":1,"name":"Kỹ thuật lập trình và vận hành máy CNC","code":"5201003","hours":355,"scale":50,"fee":6000000,"type":"Sơ cấp","max_class":25},{"stt":2,"name":"Vận hành máy tiện","code":"5201001","hours":300,"scale":50,"fee":5500000,"type":"Sơ cấp","max_class":25},{"stt":3,"name":"Sửa chữa điện dân dụng","code":"5202039","hours":315,"scale":75,"fee":4000000,"type":"Sơ cấp","max_class":25},{"stt":4,"name":"Sửa chữa điện công nghiệp","code":"5202040","hours":360,"scale":75,"fee":4000000,"type":"Sơ cấp","max_class":25},{"stt":5,"name":"Sửa chữa điện tử dân dụng","code":"5202038","hours":336,"scale":50,"fee":4000000,"type":"Sơ cấp","max_class":25},{"stt":6,"name":"Sửa chữa điện lạnh","code":"5202036","hours":324,"scale":50,"fee":2500000,"type":"Sơ cấp","max_class":25},{"stt":7,"name":"Tin học ứng dụng","code":"4802003","hours":310,"scale":75,"fee":6000000,"type":"Sơ cấp","max_class":25},{"stt":8,"name":"Vận hành xe nâng","code":"5290027","hours":300,"scale":100,"fee":4500000,"type":"Sơ cấp","max_class":25},{"stt":9,"name":"May dân dụng","code":"5402013","hours":320,"scale":75,"fee":6000000,"type":"Sơ cấp","max_class":25},{"stt":10,"name":"May công nghiệp","code":"5402014","hours":360,"scale":75,"fee":4500000,"type":"Sơ cấp","max_class":25},{"stt":11,"name":"Kỹ thuật cắt, thiết kế tạo mẫu tóc","code":"8104005","hours":340,"scale":50,"fee":6000000,"type":"Sơ cấp","max_class":25},{"stt":12,"name":"Kỹ thuật chăm sóc và tạo mẫu móng","code":"8104006","hours":325,"scale":50,"fee":6000000,"type":"Sơ cấp","max_class":25},{"stt":13,"name":"Kỹ thuật trang điểm","code":"8104013","hours":310,"scale":50,"fee":6000000,"type":"Sơ cấp","max_class":25}],"nghe_khac":[{"stt":1,"name":"Kỹ thuật vận hành máy tiện CNC","code":"","hours":152,"scale":50,"fee":3000000,"type":"Nghề khác","max_class":25},{"stt":2,"name":"Kỹ thuật vận hành máy phay CNC","code":"","hours":158,"scale":50,"fee":3000000,"type":"Nghề khác","max_class":25},{"stt":3,"name":"Tiện cơ bản – Mô-đun 1","code":"","hours":108,"scale":25,"fee":1300000,"type":"Nghề khác","max_class":25},{"stt":4,"name":"Tiện cơ bản – Mô-đun 2","code":"","hours":90,"scale":25,"fee":1100000,"type":"Nghề khác","max_class":25},{"stt":5,"name":"Tiện cơ bản – Mô-đun 3","code":"","hours":90,"scale":25,"fee":1100000,"type":"Nghề khác","max_class":25},{"stt":6,"name":"Hàn điện căn bản","code":"","hours":160,"scale":50,"fee":3000000,"type":"Nghề khác","max_class":25},{"stt":7,"name":"Hàn TIG - MIG","code":"","hours":120,"scale":50,"fee":3000000,"type":"Nghề khác","max_class":25},{"stt":8,"name":"Bồi dưỡng và xác nhận bậc thợ Hàn 3/7","code":"","hours":100,"scale":50,"fee":2000000,"type":"Nghề khác","max_class":25},{"stt":9,"name":"An toàn điện","code":"","hours":45,"scale":100,"fee":400000,"type":"Nghề khác","max_class":25},{"stt":10,"name":"Lắp đặt điện (chiếu sáng)","code":"","hours":90,"scale":100,"fee":1100000,"type":"Nghề khác","max_class":25},{"stt":11,"name":"Lắp đặt tủ điện","code":"","hours":90,"scale":100,"fee":1400000,"type":"Nghề khác","max_class":25},{"stt":12,"name":"Lắp đặt mạch điện điều khiển","code":"","hours":90,"scale":50,"fee":1500000,"type":"Nghề khác","max_class":25},{"stt":13,"name":"Điện lạnh dân dụng","code":"","hours":120,"scale":50,"fee":1200000,"type":"Nghề khác","max_class":25},{"stt":14,"name":"Bảo dưỡng, vệ sinh máy lạnh","code":"","hours":45,"scale":50,"fee":450000,"type":"Nghề khác","max_class":25},{"stt":15,"name":"Lập trình nhúng IoT và ứng dụng","code":"","hours":100,"scale":50,"fee":900000,"type":"Nghề khác","max_class":25},{"stt":16,"name":"Lập trình PLC (LOGO)","code":"","hours":90,"scale":100,"fee":1500000,"type":"Nghề khác","max_class":25},{"stt":17,"name":"Kỹ thuật linh kiện điện tử và đo kiểm mạch cơ bản","code":"","hours":90,"scale":100,"fee":900000,"type":"Nghề khác","max_class":25},{"stt":18,"name":"Tin học văn phòng","code":"","hours":150,"scale":100,"fee":2200000,"type":"Nghề khác","max_class":25},{"stt":19,"name":"Thiết kế mẫu CorelDraw","code":"","hours":100,"scale":100,"fee":2000000,"type":"Nghề khác","max_class":25},{"stt":20,"name":"Xử lý ảnh Photoshop","code":"","hours":100,"scale":100,"fee":2000000,"type":"Nghề khác","max_class":25},{"stt":21,"name":"Kỹ thuật lắp ráp và sửa chữa máy tính","code":"","hours":100,"scale":100,"fee":1500000,"type":"Nghề khác","max_class":25},{"stt":22,"name":"Chuyên đề sử dụng tin học cơ bản và ứng dụng AI trong đời sống","code":"","hours":16,"scale":350,"fee":100000,"type":"Nghề khác","max_class":50},{"stt":23,"name":"Cắt may trang phục nữ căn bản","code":"","hours":120,"scale":100,"fee":2800000,"type":"Nghề khác","max_class":25},{"stt":24,"name":"Cắt may áo sơ mi, quần tây nữ","code":"","hours":100,"scale":100,"fee":2300000,"type":"Nghề khác","max_class":25},{"stt":25,"name":"May ráp quần tây, áo sơ mi","code":"","hours":120,"scale":100,"fee":2000000,"type":"Nghề khác","max_class":25},{"stt":26,"name":"Cắt may váy, đầm","code":"","hours":100,"scale":100,"fee":2000000,"type":"Nghề khác","max_class":25},{"stt":27,"name":"Sử dụng máy may công nghiệp","code":"","hours":60,"scale":100,"fee":950000,"type":"Nghề khác","max_class":25},{"stt":28,"name":"Kỹ thuật chăm sóc tóc","code":"","hours":120,"scale":100,"fee":2200000,"type":"Nghề khác","max_class":25},{"stt":29,"name":"Thiết kế tạo mẫu tóc","code":"","hours":120,"scale":100,"fee":2200000,"type":"Nghề khác","max_class":25},{"stt":30,"name":"Kỹ thuật làm móng","code":"","hours":130,"scale":100,"fee":2300000,"type":"Nghề khác","max_class":25},{"stt":31,"name":"Trang điểm và chăm sóc móng","code":"","hours":100,"scale":100,"fee":2300000,"type":"Nghề khác","max_class":25},{"stt":32,"name":"Trang điểm căn bản","code":"","hours":140,"scale":100,"fee":2600000,"type":"Nghề khác","max_class":25},{"stt":33,"name":"Trang điểm cô dâu kiểu Việt","code":"","hours":100,"scale":100,"fee":2000000,"type":"Nghề khác","max_class":25},{"stt":34,"name":"Trang điểm cô dâu kiểu nước ngoài","code":"","hours":100,"scale":100,"fee":2000000,"type":"Nghề khác","max_class":25},{"stt":35,"name":"Kỹ thuật chế biến món ăn (nấu ăn đãi tiệc)","code":"","hours":200,"scale":100,"fee":3900000,"type":"Nghề khác","max_class":25},{"stt":36,"name":"Pha chế thức uống (hệ bồi dưỡng ngắn hạn)","code":"","hours":280,"scale":150,"fee":3900000,"type":"Nghề khác","max_class":25}],"teachers":[{"taught2026":0,"stt":1,"name":"Phạm Thị Liên","role":"Tổ trưởng","quota":72.1,"reduction":0,"remain":72.10000000000001},{"taught2026":0,"stt":2,"name":"Trần Thế Phương","role":"Tổ phó","quota":92.7,"reduction":0,"remain":92.7},{"taught2026":0,"stt":3,"name":"Trần Văn Bảo","role":"Tổ phó","quota":92.7,"reduction":0,"remain":92.7},{"taught2026":0,"stt":4,"name":"Nguyễn Thị Ngọc Hà","role":"Giáo viên may","quota":515,"reduction":187,"remain":328},{"taught2026":0,"stt":5,"name":"Trần Thị Hồng Giang","role":"Giáo viên nữ công, thẩm mỹ","quota":515,"reduction":103,"remain":412},{"taught2026":0,"stt":6,"name":"Phạm Thị Diệu Bích","role":"Giáo viên tin học","quota":515,"reduction":187,"remain":328},{"taught2026":0,"stt":7,"name":"Nguyễn Xuân Vũ Hoài","role":"Giáo viên tin học","quota":515,"reduction":168,"remain":347},{"taught2026":0,"stt":8,"name":"Dương Văn Ngọc","role":"Giáo viên điện - điện tử","quota":515,"reduction":187,"remain":328},{"taught2026":0,"stt":9,"name":"Lê Phát Đạt","role":"Giáo viên điện - điện tử","quota":515,"reduction":84,"remain":431},{"taught2026":0,"stt":10,"name":"Phan Minh Hiển","role":"Giáo viên điện - điện tử","quota":515,"reduction":245.25,"remain":269.75},{"taught2026":0,"stt":11,"name":"Nguyễn Trung Nghĩa","role":"Giáo viên điện - điện tử","quota":515,"reduction":161.25,"remain":353.75},{"taught2026":0,"stt":12,"name":"Lưu Thanh Tuấn","role":"Giáo viên điện - điện tử","quota":515,"reduction":245.25,"remain":269.75},{"taught2026":0,"stt":13,"name":"Đặng Hoài Nam","role":"Giáo viên điện - điện tử","quota":515,"reduction":84,"remain":431},{"taught2026":0,"stt":14,"name":"Trần Thị Bích Hạnh","role":"Giáo viên thẩm mỹ","quota":515,"reduction":0,"remain":515},{"taught2026":0,"stt":15,"name":"Lê Thiêm Vinh","role":"Giáo viên Hàn","quota":515,"reduction":84,"remain":431},{"taught2026":0,"stt":16,"name":"Huỳnh Văn Hoàng Dũng","role":"Giáo viên Tiện, Phay","quota":515,"reduction":187,"remain":328},{"taught2026":0,"stt":17,"name":"Phạm Phương Thông","role":"Giáo viên Tiện, Phay","quota":515,"reduction":168,"remain":347}],"months":{"1":[{"sec":"Sơ cấp","stt":1,"name":"Kỹ thuật lập trình và vận hành máy CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":2,"name":"Vận hành máy tiện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":3,"name":"Sửa chữa điện dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":4,"name":"Sửa chữa điện công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":5,"name":"Sửa chữa điện tử dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":6,"name":"Sửa chữa điện lạnh","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":7,"name":"Tin học ứng dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":8,"name":"Vận hành xe nâng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":9,"name":"May dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":10,"name":"May công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":11,"name":"Kỹ thuật cắt, thiết kế tạo mẫu tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":12,"name":"Kỹ thuật chăm sóc và tạo mẫu móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":13,"name":"Kỹ thuật trang điểm","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":1,"name":"Kỹ thuật vận hành máy tiện CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":2,"name":"Kỹ thuật vận hành máy phay CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":3,"name":"Tiện cơ bản – Mô-đun 1","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":4,"name":"Tiện cơ bản – Mô-đun 2","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":5,"name":"Tiện cơ bản – Mô-đun 3","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":6,"name":"Hàn điện căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":7,"name":"Hàn TIG - MIG","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":8,"name":"Bồi dưỡng và xác nhận bậc thợ Hàn 3/7","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":9,"name":"An toàn điện","sl":47,"cap":16,"gvs":["Dương Văn Ngọc","Nguyễn Trung Nghĩa","Lê Phát Đạt","","",""]},{"sec":"Nghề khác","stt":10,"name":"Lắp đặt điện (chiếu sáng)","sl":15,"cap":25,"gvs":["Lưu Thanh Tuấn","","","","",""]},{"sec":"Nghề khác","stt":11,"name":"Lắp đặt tủ điện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":12,"name":"Lắp đặt mạch điện điều khiển","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":13,"name":"Điện lạnh dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":14,"name":"Bảo dưỡng, vệ sinh máy lạnh","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":15,"name":"Lập trình nhúng IoT và ứng dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":16,"name":"Lập trình PLC (LOGO)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":17,"name":"Kỹ thuật linh kiện điện tử và đo kiểm mạch cơ bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":18,"name":"Tin học văn phòng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":19,"name":"Thiết kế mẫu CorelDraw","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":20,"name":"Xử lý ảnh Photoshop","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":21,"name":"Kỹ thuật lắp ráp và sửa chữa máy tính","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":22,"name":"Chuyên đề sử dụng tin học cơ bản và ứng dụng AI trong đời sống","sl":0,"cap":50,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":23,"name":"Cắt may trang phục nữ căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":24,"name":"Cắt may áo sơ mi, quần tây nữ","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":25,"name":"May ráp quần tây, áo sơ mi","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":26,"name":"Cắt may váy, đầm","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":27,"name":"Sử dụng máy may công nghiệp","sl":15,"cap":25,"gvs":["Nguyễn Thị Ngọc Hà","","","","",""]},{"sec":"Nghề khác","stt":28,"name":"Kỹ thuật chăm sóc tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":29,"name":"Thiết kế tạo mẫu tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":30,"name":"Kỹ thuật làm móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":31,"name":"Trang điểm và chăm sóc móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":32,"name":"Trang điểm căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":33,"name":"Trang điểm cô dâu kiểu Việt","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":34,"name":"Trang điểm cô dâu kiểu nước ngoài","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":35,"name":"Kỹ thuật chế biến món ăn (nấu ăn đãi tiệc)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":36,"name":"Pha chế thức uống (hệ bồi dưỡng ngắn hạn)","sl":0,"cap":25,"gvs":["","","","","",""]}],"2":[{"sec":"Sơ cấp","stt":1,"name":"Kỹ thuật lập trình và vận hành máy CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":2,"name":"Vận hành máy tiện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":3,"name":"Sửa chữa điện dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":4,"name":"Sửa chữa điện công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":5,"name":"Sửa chữa điện tử dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":6,"name":"Sửa chữa điện lạnh","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":7,"name":"Tin học ứng dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":8,"name":"Vận hành xe nâng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":9,"name":"May dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":10,"name":"May công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":11,"name":"Kỹ thuật cắt, thiết kế tạo mẫu tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":12,"name":"Kỹ thuật chăm sóc và tạo mẫu móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":13,"name":"Kỹ thuật trang điểm","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":1,"name":"Kỹ thuật vận hành máy tiện CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":2,"name":"Kỹ thuật vận hành máy phay CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":3,"name":"Tiện cơ bản – Mô-đun 1","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":4,"name":"Tiện cơ bản – Mô-đun 2","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":5,"name":"Tiện cơ bản – Mô-đun 3","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":6,"name":"Hàn điện căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":7,"name":"Hàn TIG - MIG","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":8,"name":"Bồi dưỡng và xác nhận bậc thợ Hàn 3/7","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":9,"name":"An toàn điện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":10,"name":"Lắp đặt điện (chiếu sáng)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":11,"name":"Lắp đặt tủ điện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":12,"name":"Lắp đặt mạch điện điều khiển","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":13,"name":"Điện lạnh dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":14,"name":"Bảo dưỡng, vệ sinh máy lạnh","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":15,"name":"Lập trình nhúng IoT và ứng dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":16,"name":"Lập trình PLC (LOGO)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":17,"name":"Kỹ thuật linh kiện điện tử và đo kiểm mạch cơ bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":18,"name":"Tin học văn phòng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":19,"name":"Thiết kế mẫu CorelDraw","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":20,"name":"Xử lý ảnh Photoshop","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":21,"name":"Kỹ thuật lắp ráp và sửa chữa máy tính","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":22,"name":"Chuyên đề sử dụng tin học cơ bản và ứng dụng AI trong đời sống","sl":0,"cap":50,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":23,"name":"Cắt may trang phục nữ căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":24,"name":"Cắt may áo sơ mi, quần tây nữ","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":25,"name":"May ráp quần tây, áo sơ mi","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":26,"name":"Cắt may váy, đầm","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":27,"name":"Sử dụng máy may công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":28,"name":"Kỹ thuật chăm sóc tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":29,"name":"Thiết kế tạo mẫu tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":30,"name":"Kỹ thuật làm móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":31,"name":"Trang điểm và chăm sóc móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":32,"name":"Trang điểm căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":33,"name":"Trang điểm cô dâu kiểu Việt","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":34,"name":"Trang điểm cô dâu kiểu nước ngoài","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":35,"name":"Kỹ thuật chế biến món ăn (nấu ăn đãi tiệc)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":36,"name":"Pha chế thức uống (hệ bồi dưỡng ngắn hạn)","sl":0,"cap":25,"gvs":["","","","","",""]}],"3":[{"sec":"Sơ cấp","stt":1,"name":"Kỹ thuật lập trình và vận hành máy CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":2,"name":"Vận hành máy tiện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":3,"name":"Sửa chữa điện dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":4,"name":"Sửa chữa điện công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":5,"name":"Sửa chữa điện tử dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":6,"name":"Sửa chữa điện lạnh","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":7,"name":"Tin học ứng dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":8,"name":"Vận hành xe nâng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":9,"name":"May dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":10,"name":"May công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":11,"name":"Kỹ thuật cắt, thiết kế tạo mẫu tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":12,"name":"Kỹ thuật chăm sóc và tạo mẫu móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":13,"name":"Kỹ thuật trang điểm","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":1,"name":"Kỹ thuật vận hành máy tiện CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":2,"name":"Kỹ thuật vận hành máy phay CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":3,"name":"Tiện cơ bản – Mô-đun 1","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":4,"name":"Tiện cơ bản – Mô-đun 2","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":5,"name":"Tiện cơ bản – Mô-đun 3","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":6,"name":"Hàn điện căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":7,"name":"Hàn TIG - MIG","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":8,"name":"Bồi dưỡng và xác nhận bậc thợ Hàn 3/7","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":9,"name":"An toàn điện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":10,"name":"Lắp đặt điện (chiếu sáng)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":11,"name":"Lắp đặt tủ điện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":12,"name":"Lắp đặt mạch điện điều khiển","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":13,"name":"Điện lạnh dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":14,"name":"Bảo dưỡng, vệ sinh máy lạnh","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":15,"name":"Lập trình nhúng IoT và ứng dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":16,"name":"Lập trình PLC (LOGO)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":17,"name":"Kỹ thuật linh kiện điện tử và đo kiểm mạch cơ bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":18,"name":"Tin học văn phòng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":19,"name":"Thiết kế mẫu CorelDraw","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":20,"name":"Xử lý ảnh Photoshop","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":21,"name":"Kỹ thuật lắp ráp và sửa chữa máy tính","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":22,"name":"Chuyên đề sử dụng tin học cơ bản và ứng dụng AI trong đời sống","sl":0,"cap":50,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":23,"name":"Cắt may trang phục nữ căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":24,"name":"Cắt may áo sơ mi, quần tây nữ","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":25,"name":"May ráp quần tây, áo sơ mi","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":26,"name":"Cắt may váy, đầm","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":27,"name":"Sử dụng máy may công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":28,"name":"Kỹ thuật chăm sóc tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":29,"name":"Thiết kế tạo mẫu tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":30,"name":"Kỹ thuật làm móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":31,"name":"Trang điểm và chăm sóc móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":32,"name":"Trang điểm căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":33,"name":"Trang điểm cô dâu kiểu Việt","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":34,"name":"Trang điểm cô dâu kiểu nước ngoài","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":35,"name":"Kỹ thuật chế biến món ăn (nấu ăn đãi tiệc)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":36,"name":"Pha chế thức uống (hệ bồi dưỡng ngắn hạn)","sl":0,"cap":25,"gvs":["","","","","",""]}],"4":[{"sec":"Sơ cấp","stt":1,"name":"Kỹ thuật lập trình và vận hành máy CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":2,"name":"Vận hành máy tiện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":3,"name":"Sửa chữa điện dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":4,"name":"Sửa chữa điện công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":5,"name":"Sửa chữa điện tử dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":6,"name":"Sửa chữa điện lạnh","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":7,"name":"Tin học ứng dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":8,"name":"Vận hành xe nâng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":9,"name":"May dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":10,"name":"May công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":11,"name":"Kỹ thuật cắt, thiết kế tạo mẫu tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":12,"name":"Kỹ thuật chăm sóc và tạo mẫu móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":13,"name":"Kỹ thuật trang điểm","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":1,"name":"Kỹ thuật vận hành máy tiện CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":2,"name":"Kỹ thuật vận hành máy phay CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":3,"name":"Tiện cơ bản – Mô-đun 1","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":4,"name":"Tiện cơ bản – Mô-đun 2","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":5,"name":"Tiện cơ bản – Mô-đun 3","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":6,"name":"Hàn điện căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":7,"name":"Hàn TIG - MIG","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":8,"name":"Bồi dưỡng và xác nhận bậc thợ Hàn 3/7","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":9,"name":"An toàn điện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":10,"name":"Lắp đặt điện (chiếu sáng)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":11,"name":"Lắp đặt tủ điện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":12,"name":"Lắp đặt mạch điện điều khiển","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":13,"name":"Điện lạnh dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":14,"name":"Bảo dưỡng, vệ sinh máy lạnh","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":15,"name":"Lập trình nhúng IoT và ứng dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":16,"name":"Lập trình PLC (LOGO)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":17,"name":"Kỹ thuật linh kiện điện tử và đo kiểm mạch cơ bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":18,"name":"Tin học văn phòng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":19,"name":"Thiết kế mẫu CorelDraw","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":20,"name":"Xử lý ảnh Photoshop","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":21,"name":"Kỹ thuật lắp ráp và sửa chữa máy tính","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":22,"name":"Chuyên đề sử dụng tin học cơ bản và ứng dụng AI trong đời sống","sl":0,"cap":50,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":23,"name":"Cắt may trang phục nữ căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":24,"name":"Cắt may áo sơ mi, quần tây nữ","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":25,"name":"May ráp quần tây, áo sơ mi","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":26,"name":"Cắt may váy, đầm","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":27,"name":"Sử dụng máy may công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":28,"name":"Kỹ thuật chăm sóc tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":29,"name":"Thiết kế tạo mẫu tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":30,"name":"Kỹ thuật làm móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":31,"name":"Trang điểm và chăm sóc móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":32,"name":"Trang điểm căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":33,"name":"Trang điểm cô dâu kiểu Việt","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":34,"name":"Trang điểm cô dâu kiểu nước ngoài","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":35,"name":"Kỹ thuật chế biến món ăn (nấu ăn đãi tiệc)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":36,"name":"Pha chế thức uống (hệ bồi dưỡng ngắn hạn)","sl":0,"cap":25,"gvs":["","","","","",""]}],"5":[{"sec":"Sơ cấp","stt":1,"name":"Kỹ thuật lập trình và vận hành máy CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":2,"name":"Vận hành máy tiện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":3,"name":"Sửa chữa điện dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":4,"name":"Sửa chữa điện công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":5,"name":"Sửa chữa điện tử dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":6,"name":"Sửa chữa điện lạnh","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":7,"name":"Tin học ứng dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":8,"name":"Vận hành xe nâng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":9,"name":"May dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":10,"name":"May công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":11,"name":"Kỹ thuật cắt, thiết kế tạo mẫu tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":12,"name":"Kỹ thuật chăm sóc và tạo mẫu móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":13,"name":"Kỹ thuật trang điểm","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":1,"name":"Kỹ thuật vận hành máy tiện CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":2,"name":"Kỹ thuật vận hành máy phay CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":3,"name":"Tiện cơ bản – Mô-đun 1","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":4,"name":"Tiện cơ bản – Mô-đun 2","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":5,"name":"Tiện cơ bản – Mô-đun 3","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":6,"name":"Hàn điện căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":7,"name":"Hàn TIG - MIG","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":8,"name":"Bồi dưỡng và xác nhận bậc thợ Hàn 3/7","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":9,"name":"An toàn điện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":10,"name":"Lắp đặt điện (chiếu sáng)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":11,"name":"Lắp đặt tủ điện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":12,"name":"Lắp đặt mạch điện điều khiển","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":13,"name":"Điện lạnh dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":14,"name":"Bảo dưỡng, vệ sinh máy lạnh","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":15,"name":"Lập trình nhúng IoT và ứng dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":16,"name":"Lập trình PLC (LOGO)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":17,"name":"Kỹ thuật linh kiện điện tử và đo kiểm mạch cơ bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":18,"name":"Tin học văn phòng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":19,"name":"Thiết kế mẫu CorelDraw","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":20,"name":"Xử lý ảnh Photoshop","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":21,"name":"Kỹ thuật lắp ráp và sửa chữa máy tính","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":22,"name":"Chuyên đề sử dụng tin học cơ bản và ứng dụng AI trong đời sống","sl":0,"cap":50,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":23,"name":"Cắt may trang phục nữ căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":24,"name":"Cắt may áo sơ mi, quần tây nữ","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":25,"name":"May ráp quần tây, áo sơ mi","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":26,"name":"Cắt may váy, đầm","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":27,"name":"Sử dụng máy may công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":28,"name":"Kỹ thuật chăm sóc tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":29,"name":"Thiết kế tạo mẫu tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":30,"name":"Kỹ thuật làm móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":31,"name":"Trang điểm và chăm sóc móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":32,"name":"Trang điểm căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":33,"name":"Trang điểm cô dâu kiểu Việt","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":34,"name":"Trang điểm cô dâu kiểu nước ngoài","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":35,"name":"Kỹ thuật chế biến món ăn (nấu ăn đãi tiệc)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":36,"name":"Pha chế thức uống (hệ bồi dưỡng ngắn hạn)","sl":0,"cap":25,"gvs":["","","","","",""]}],"6":[{"sec":"Sơ cấp","stt":1,"name":"Kỹ thuật lập trình và vận hành máy CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":2,"name":"Vận hành máy tiện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":3,"name":"Sửa chữa điện dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":4,"name":"Sửa chữa điện công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":5,"name":"Sửa chữa điện tử dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":6,"name":"Sửa chữa điện lạnh","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":7,"name":"Tin học ứng dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":8,"name":"Vận hành xe nâng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":9,"name":"May dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":10,"name":"May công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":11,"name":"Kỹ thuật cắt, thiết kế tạo mẫu tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":12,"name":"Kỹ thuật chăm sóc và tạo mẫu móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":13,"name":"Kỹ thuật trang điểm","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":1,"name":"Kỹ thuật vận hành máy tiện CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":2,"name":"Kỹ thuật vận hành máy phay CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":3,"name":"Tiện cơ bản – Mô-đun 1","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":4,"name":"Tiện cơ bản – Mô-đun 2","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":5,"name":"Tiện cơ bản – Mô-đun 3","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":6,"name":"Hàn điện căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":7,"name":"Hàn TIG - MIG","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":8,"name":"Bồi dưỡng và xác nhận bậc thợ Hàn 3/7","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":9,"name":"An toàn điện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":10,"name":"Lắp đặt điện (chiếu sáng)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":11,"name":"Lắp đặt tủ điện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":12,"name":"Lắp đặt mạch điện điều khiển","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":13,"name":"Điện lạnh dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":14,"name":"Bảo dưỡng, vệ sinh máy lạnh","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":15,"name":"Lập trình nhúng IoT và ứng dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":16,"name":"Lập trình PLC (LOGO)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":17,"name":"Kỹ thuật linh kiện điện tử và đo kiểm mạch cơ bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":18,"name":"Tin học văn phòng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":19,"name":"Thiết kế mẫu CorelDraw","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":20,"name":"Xử lý ảnh Photoshop","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":21,"name":"Kỹ thuật lắp ráp và sửa chữa máy tính","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":22,"name":"Chuyên đề sử dụng tin học cơ bản và ứng dụng AI trong đời sống","sl":0,"cap":50,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":23,"name":"Cắt may trang phục nữ căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":24,"name":"Cắt may áo sơ mi, quần tây nữ","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":25,"name":"May ráp quần tây, áo sơ mi","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":26,"name":"Cắt may váy, đầm","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":27,"name":"Sử dụng máy may công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":28,"name":"Kỹ thuật chăm sóc tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":29,"name":"Thiết kế tạo mẫu tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":30,"name":"Kỹ thuật làm móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":31,"name":"Trang điểm và chăm sóc móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":32,"name":"Trang điểm căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":33,"name":"Trang điểm cô dâu kiểu Việt","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":34,"name":"Trang điểm cô dâu kiểu nước ngoài","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":35,"name":"Kỹ thuật chế biến món ăn (nấu ăn đãi tiệc)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":36,"name":"Pha chế thức uống (hệ bồi dưỡng ngắn hạn)","sl":0,"cap":25,"gvs":["","","","","",""]}],"7":[{"sec":"Sơ cấp","stt":1,"name":"Kỹ thuật lập trình và vận hành máy CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":2,"name":"Vận hành máy tiện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":3,"name":"Sửa chữa điện dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":4,"name":"Sửa chữa điện công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":5,"name":"Sửa chữa điện tử dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":6,"name":"Sửa chữa điện lạnh","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":7,"name":"Tin học ứng dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":8,"name":"Vận hành xe nâng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":9,"name":"May dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":10,"name":"May công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":11,"name":"Kỹ thuật cắt, thiết kế tạo mẫu tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":12,"name":"Kỹ thuật chăm sóc và tạo mẫu móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":13,"name":"Kỹ thuật trang điểm","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":1,"name":"Kỹ thuật vận hành máy tiện CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":2,"name":"Kỹ thuật vận hành máy phay CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":3,"name":"Tiện cơ bản – Mô-đun 1","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":4,"name":"Tiện cơ bản – Mô-đun 2","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":5,"name":"Tiện cơ bản – Mô-đun 3","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":6,"name":"Hàn điện căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":7,"name":"Hàn TIG - MIG","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":8,"name":"Bồi dưỡng và xác nhận bậc thợ Hàn 3/7","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":9,"name":"An toàn điện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":10,"name":"Lắp đặt điện (chiếu sáng)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":11,"name":"Lắp đặt tủ điện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":12,"name":"Lắp đặt mạch điện điều khiển","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":13,"name":"Điện lạnh dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":14,"name":"Bảo dưỡng, vệ sinh máy lạnh","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":15,"name":"Lập trình nhúng IoT và ứng dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":16,"name":"Lập trình PLC (LOGO)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":17,"name":"Kỹ thuật linh kiện điện tử và đo kiểm mạch cơ bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":18,"name":"Tin học văn phòng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":19,"name":"Thiết kế mẫu CorelDraw","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":20,"name":"Xử lý ảnh Photoshop","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":21,"name":"Kỹ thuật lắp ráp và sửa chữa máy tính","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":22,"name":"Chuyên đề sử dụng tin học cơ bản và ứng dụng AI trong đời sống","sl":0,"cap":50,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":23,"name":"Cắt may trang phục nữ căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":24,"name":"Cắt may áo sơ mi, quần tây nữ","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":25,"name":"May ráp quần tây, áo sơ mi","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":26,"name":"Cắt may váy, đầm","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":27,"name":"Sử dụng máy may công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":28,"name":"Kỹ thuật chăm sóc tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":29,"name":"Thiết kế tạo mẫu tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":30,"name":"Kỹ thuật làm móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":31,"name":"Trang điểm và chăm sóc móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":32,"name":"Trang điểm căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":33,"name":"Trang điểm cô dâu kiểu Việt","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":34,"name":"Trang điểm cô dâu kiểu nước ngoài","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":35,"name":"Kỹ thuật chế biến món ăn (nấu ăn đãi tiệc)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":36,"name":"Pha chế thức uống (hệ bồi dưỡng ngắn hạn)","sl":0,"cap":25,"gvs":["","","","","",""]}],"8":[{"sec":"Sơ cấp","stt":1,"name":"Kỹ thuật lập trình và vận hành máy CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":2,"name":"Vận hành máy tiện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":3,"name":"Sửa chữa điện dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":4,"name":"Sửa chữa điện công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":5,"name":"Sửa chữa điện tử dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":6,"name":"Sửa chữa điện lạnh","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":7,"name":"Tin học ứng dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":8,"name":"Vận hành xe nâng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":9,"name":"May dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":10,"name":"May công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":11,"name":"Kỹ thuật cắt, thiết kế tạo mẫu tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":12,"name":"Kỹ thuật chăm sóc và tạo mẫu móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":13,"name":"Kỹ thuật trang điểm","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":1,"name":"Kỹ thuật vận hành máy tiện CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":2,"name":"Kỹ thuật vận hành máy phay CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":3,"name":"Tiện cơ bản – Mô-đun 1","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":4,"name":"Tiện cơ bản – Mô-đun 2","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":5,"name":"Tiện cơ bản – Mô-đun 3","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":6,"name":"Hàn điện căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":7,"name":"Hàn TIG - MIG","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":8,"name":"Bồi dưỡng và xác nhận bậc thợ Hàn 3/7","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":9,"name":"An toàn điện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":10,"name":"Lắp đặt điện (chiếu sáng)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":11,"name":"Lắp đặt tủ điện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":12,"name":"Lắp đặt mạch điện điều khiển","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":13,"name":"Điện lạnh dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":14,"name":"Bảo dưỡng, vệ sinh máy lạnh","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":15,"name":"Lập trình nhúng IoT và ứng dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":16,"name":"Lập trình PLC (LOGO)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":17,"name":"Kỹ thuật linh kiện điện tử và đo kiểm mạch cơ bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":18,"name":"Tin học văn phòng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":19,"name":"Thiết kế mẫu CorelDraw","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":20,"name":"Xử lý ảnh Photoshop","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":21,"name":"Kỹ thuật lắp ráp và sửa chữa máy tính","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":22,"name":"Chuyên đề sử dụng tin học cơ bản và ứng dụng AI trong đời sống","sl":0,"cap":50,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":23,"name":"Cắt may trang phục nữ căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":24,"name":"Cắt may áo sơ mi, quần tây nữ","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":25,"name":"May ráp quần tây, áo sơ mi","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":26,"name":"Cắt may váy, đầm","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":27,"name":"Sử dụng máy may công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":28,"name":"Kỹ thuật chăm sóc tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":29,"name":"Thiết kế tạo mẫu tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":30,"name":"Kỹ thuật làm móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":31,"name":"Trang điểm và chăm sóc móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":32,"name":"Trang điểm căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":33,"name":"Trang điểm cô dâu kiểu Việt","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":34,"name":"Trang điểm cô dâu kiểu nước ngoài","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":35,"name":"Kỹ thuật chế biến món ăn (nấu ăn đãi tiệc)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":36,"name":"Pha chế thức uống (hệ bồi dưỡng ngắn hạn)","sl":0,"cap":25,"gvs":["","","","","",""]}],"9":[{"sec":"Sơ cấp","stt":1,"name":"Kỹ thuật lập trình và vận hành máy CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":2,"name":"Vận hành máy tiện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":3,"name":"Sửa chữa điện dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":4,"name":"Sửa chữa điện công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":5,"name":"Sửa chữa điện tử dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":6,"name":"Sửa chữa điện lạnh","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":7,"name":"Tin học ứng dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":8,"name":"Vận hành xe nâng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":9,"name":"May dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":10,"name":"May công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":11,"name":"Kỹ thuật cắt, thiết kế tạo mẫu tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":12,"name":"Kỹ thuật chăm sóc và tạo mẫu móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":13,"name":"Kỹ thuật trang điểm","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":1,"name":"Kỹ thuật vận hành máy tiện CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":2,"name":"Kỹ thuật vận hành máy phay CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":3,"name":"Tiện cơ bản – Mô-đun 1","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":4,"name":"Tiện cơ bản – Mô-đun 2","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":5,"name":"Tiện cơ bản – Mô-đun 3","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":6,"name":"Hàn điện căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":7,"name":"Hàn TIG - MIG","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":8,"name":"Bồi dưỡng và xác nhận bậc thợ Hàn 3/7","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":9,"name":"An toàn điện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":10,"name":"Lắp đặt điện (chiếu sáng)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":11,"name":"Lắp đặt tủ điện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":12,"name":"Lắp đặt mạch điện điều khiển","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":13,"name":"Điện lạnh dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":14,"name":"Bảo dưỡng, vệ sinh máy lạnh","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":15,"name":"Lập trình nhúng IoT và ứng dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":16,"name":"Lập trình PLC (LOGO)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":17,"name":"Kỹ thuật linh kiện điện tử và đo kiểm mạch cơ bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":18,"name":"Tin học văn phòng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":19,"name":"Thiết kế mẫu CorelDraw","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":20,"name":"Xử lý ảnh Photoshop","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":21,"name":"Kỹ thuật lắp ráp và sửa chữa máy tính","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":22,"name":"Chuyên đề sử dụng tin học cơ bản và ứng dụng AI trong đời sống","sl":0,"cap":50,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":23,"name":"Cắt may trang phục nữ căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":24,"name":"Cắt may áo sơ mi, quần tây nữ","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":25,"name":"May ráp quần tây, áo sơ mi","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":26,"name":"Cắt may váy, đầm","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":27,"name":"Sử dụng máy may công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":28,"name":"Kỹ thuật chăm sóc tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":29,"name":"Thiết kế tạo mẫu tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":30,"name":"Kỹ thuật làm móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":31,"name":"Trang điểm và chăm sóc móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":32,"name":"Trang điểm căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":33,"name":"Trang điểm cô dâu kiểu Việt","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":34,"name":"Trang điểm cô dâu kiểu nước ngoài","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":35,"name":"Kỹ thuật chế biến món ăn (nấu ăn đãi tiệc)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":36,"name":"Pha chế thức uống (hệ bồi dưỡng ngắn hạn)","sl":0,"cap":25,"gvs":["","","","","",""]}],"10":[{"sec":"Sơ cấp","stt":1,"name":"Kỹ thuật lập trình và vận hành máy CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":2,"name":"Vận hành máy tiện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":3,"name":"Sửa chữa điện dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":4,"name":"Sửa chữa điện công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":5,"name":"Sửa chữa điện tử dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":6,"name":"Sửa chữa điện lạnh","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":7,"name":"Tin học ứng dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":8,"name":"Vận hành xe nâng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":9,"name":"May dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":10,"name":"May công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":11,"name":"Kỹ thuật cắt, thiết kế tạo mẫu tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":12,"name":"Kỹ thuật chăm sóc và tạo mẫu móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":13,"name":"Kỹ thuật trang điểm","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":1,"name":"Kỹ thuật vận hành máy tiện CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":2,"name":"Kỹ thuật vận hành máy phay CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":3,"name":"Tiện cơ bản – Mô-đun 1","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":4,"name":"Tiện cơ bản – Mô-đun 2","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":5,"name":"Tiện cơ bản – Mô-đun 3","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":6,"name":"Hàn điện căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":7,"name":"Hàn TIG - MIG","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":8,"name":"Bồi dưỡng và xác nhận bậc thợ Hàn 3/7","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":9,"name":"An toàn điện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":10,"name":"Lắp đặt điện (chiếu sáng)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":11,"name":"Lắp đặt tủ điện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":12,"name":"Lắp đặt mạch điện điều khiển","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":13,"name":"Điện lạnh dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":14,"name":"Bảo dưỡng, vệ sinh máy lạnh","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":15,"name":"Lập trình nhúng IoT và ứng dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":16,"name":"Lập trình PLC (LOGO)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":17,"name":"Kỹ thuật linh kiện điện tử và đo kiểm mạch cơ bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":18,"name":"Tin học văn phòng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":19,"name":"Thiết kế mẫu CorelDraw","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":20,"name":"Xử lý ảnh Photoshop","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":21,"name":"Kỹ thuật lắp ráp và sửa chữa máy tính","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":22,"name":"Chuyên đề sử dụng tin học cơ bản và ứng dụng AI trong đời sống","sl":0,"cap":50,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":23,"name":"Cắt may trang phục nữ căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":24,"name":"Cắt may áo sơ mi, quần tây nữ","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":25,"name":"May ráp quần tây, áo sơ mi","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":26,"name":"Cắt may váy, đầm","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":27,"name":"Sử dụng máy may công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":28,"name":"Kỹ thuật chăm sóc tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":29,"name":"Thiết kế tạo mẫu tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":30,"name":"Kỹ thuật làm móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":31,"name":"Trang điểm và chăm sóc móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":32,"name":"Trang điểm căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":33,"name":"Trang điểm cô dâu kiểu Việt","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":34,"name":"Trang điểm cô dâu kiểu nước ngoài","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":35,"name":"Kỹ thuật chế biến món ăn (nấu ăn đãi tiệc)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":36,"name":"Pha chế thức uống (hệ bồi dưỡng ngắn hạn)","sl":0,"cap":25,"gvs":["","","","","",""]}],"11":[{"sec":"Sơ cấp","stt":1,"name":"Kỹ thuật lập trình và vận hành máy CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":2,"name":"Vận hành máy tiện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":3,"name":"Sửa chữa điện dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":4,"name":"Sửa chữa điện công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":5,"name":"Sửa chữa điện tử dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":6,"name":"Sửa chữa điện lạnh","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":7,"name":"Tin học ứng dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":8,"name":"Vận hành xe nâng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":9,"name":"May dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":10,"name":"May công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":11,"name":"Kỹ thuật cắt, thiết kế tạo mẫu tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":12,"name":"Kỹ thuật chăm sóc và tạo mẫu móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":13,"name":"Kỹ thuật trang điểm","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":1,"name":"Kỹ thuật vận hành máy tiện CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":2,"name":"Kỹ thuật vận hành máy phay CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":3,"name":"Tiện cơ bản – Mô-đun 1","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":4,"name":"Tiện cơ bản – Mô-đun 2","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":5,"name":"Tiện cơ bản – Mô-đun 3","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":6,"name":"Hàn điện căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":7,"name":"Hàn TIG - MIG","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":8,"name":"Bồi dưỡng và xác nhận bậc thợ Hàn 3/7","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":9,"name":"An toàn điện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":10,"name":"Lắp đặt điện (chiếu sáng)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":11,"name":"Lắp đặt tủ điện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":12,"name":"Lắp đặt mạch điện điều khiển","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":13,"name":"Điện lạnh dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":14,"name":"Bảo dưỡng, vệ sinh máy lạnh","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":15,"name":"Lập trình nhúng IoT và ứng dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":16,"name":"Lập trình PLC (LOGO)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":17,"name":"Kỹ thuật linh kiện điện tử và đo kiểm mạch cơ bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":18,"name":"Tin học văn phòng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":19,"name":"Thiết kế mẫu CorelDraw","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":20,"name":"Xử lý ảnh Photoshop","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":21,"name":"Kỹ thuật lắp ráp và sửa chữa máy tính","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":22,"name":"Chuyên đề sử dụng tin học cơ bản và ứng dụng AI trong đời sống","sl":0,"cap":50,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":23,"name":"Cắt may trang phục nữ căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":24,"name":"Cắt may áo sơ mi, quần tây nữ","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":25,"name":"May ráp quần tây, áo sơ mi","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":26,"name":"Cắt may váy, đầm","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":27,"name":"Sử dụng máy may công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":28,"name":"Kỹ thuật chăm sóc tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":29,"name":"Thiết kế tạo mẫu tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":30,"name":"Kỹ thuật làm móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":31,"name":"Trang điểm và chăm sóc móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":32,"name":"Trang điểm căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":33,"name":"Trang điểm cô dâu kiểu Việt","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":34,"name":"Trang điểm cô dâu kiểu nước ngoài","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":35,"name":"Kỹ thuật chế biến món ăn (nấu ăn đãi tiệc)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":36,"name":"Pha chế thức uống (hệ bồi dưỡng ngắn hạn)","sl":0,"cap":25,"gvs":["","","","","",""]}],"12":[{"sec":"Sơ cấp","stt":1,"name":"Kỹ thuật lập trình và vận hành máy CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":2,"name":"Vận hành máy tiện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":3,"name":"Sửa chữa điện dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":4,"name":"Sửa chữa điện công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":5,"name":"Sửa chữa điện tử dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":6,"name":"Sửa chữa điện lạnh","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":7,"name":"Tin học ứng dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":8,"name":"Vận hành xe nâng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":9,"name":"May dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":10,"name":"May công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":11,"name":"Kỹ thuật cắt, thiết kế tạo mẫu tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":12,"name":"Kỹ thuật chăm sóc và tạo mẫu móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Sơ cấp","stt":13,"name":"Kỹ thuật trang điểm","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":1,"name":"Kỹ thuật vận hành máy tiện CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":2,"name":"Kỹ thuật vận hành máy phay CNC","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":3,"name":"Tiện cơ bản – Mô-đun 1","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":4,"name":"Tiện cơ bản – Mô-đun 2","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":5,"name":"Tiện cơ bản – Mô-đun 3","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":6,"name":"Hàn điện căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":7,"name":"Hàn TIG - MIG","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":8,"name":"Bồi dưỡng và xác nhận bậc thợ Hàn 3/7","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":9,"name":"An toàn điện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":10,"name":"Lắp đặt điện (chiếu sáng)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":11,"name":"Lắp đặt tủ điện","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":12,"name":"Lắp đặt mạch điện điều khiển","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":13,"name":"Điện lạnh dân dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":14,"name":"Bảo dưỡng, vệ sinh máy lạnh","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":15,"name":"Lập trình nhúng IoT và ứng dụng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":16,"name":"Lập trình PLC (LOGO)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":17,"name":"Kỹ thuật linh kiện điện tử và đo kiểm mạch cơ bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":18,"name":"Tin học văn phòng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":19,"name":"Thiết kế mẫu CorelDraw","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":20,"name":"Xử lý ảnh Photoshop","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":21,"name":"Kỹ thuật lắp ráp và sửa chữa máy tính","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":22,"name":"Chuyên đề sử dụng tin học cơ bản và ứng dụng AI trong đời sống","sl":0,"cap":50,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":23,"name":"Cắt may trang phục nữ căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":24,"name":"Cắt may áo sơ mi, quần tây nữ","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":25,"name":"May ráp quần tây, áo sơ mi","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":26,"name":"Cắt may váy, đầm","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":27,"name":"Sử dụng máy may công nghiệp","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":28,"name":"Kỹ thuật chăm sóc tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":29,"name":"Thiết kế tạo mẫu tóc","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":30,"name":"Kỹ thuật làm móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":31,"name":"Trang điểm và chăm sóc móng","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":32,"name":"Trang điểm căn bản","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":33,"name":"Trang điểm cô dâu kiểu Việt","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":34,"name":"Trang điểm cô dâu kiểu nước ngoài","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":35,"name":"Kỹ thuật chế biến món ăn (nấu ăn đãi tiệc)","sl":0,"cap":25,"gvs":["","","","","",""]},{"sec":"Nghề khác","stt":36,"name":"Pha chế thức uống (hệ bồi dưỡng ngắn hạn)","sl":0,"cap":25,"gvs":["","","","","",""]}]},"open_classes":[{"id":"OC-1798383169029","month":1,"sec":"Nghề khác","name":"An toàn điện","sl":17,"cap":25,"teachers":["Dương Văn Ngọc"],"startDate":"2027-01-04","endDate":"2027-01-22","xkld":true,"ktx":true},{"id":"OC-1798383199671","month":1,"sec":"Nghề khác","name":"An toàn điện","sl":15,"cap":25,"teachers":["Nguyễn Trung Nghĩa"],"startDate":"2027-01-04","endDate":"2027-01-22","xkld":true,"ktx":true},{"id":"OC-1798383311877","month":1,"sec":"Nghề khác","name":"An toàn điện","sl":15,"cap":25,"teachers":["Lê Phát Đạt"],"startDate":"2027-01-04","endDate":"2027-01-22","xkld":true,"ktx":true},{"id":"OC-1798383381392","month":1,"sec":"Nghề khác","name":"Lắp đặt điện (chiếu sáng)","sl":15,"cap":25,"teachers":["Lưu Thanh Tuấn"],"startDate":"2027-01-04","endDate":"2027-02-04","xkld":true,"ktx":true},{"id":"OC-1798383423598","month":1,"sec":"Nghề khác","name":"Sử dụng máy may công nghiệp","sl":15,"cap":25,"teachers":["Nguyễn Thị Ngọc Hà"],"startDate":"2027-01-04","endDate":"2027-01-28","xkld":true,"ktx":true}]};
+    let state = {
+      tab: "dashboard",
+      month: 1,
+      search: "",
+      typeFilter: "all",
+      ktxPrice: DATA.ktx_price,
+      months: JSON.parse(JSON.stringify(DATA.months)),
+      soCap: JSON.parse(JSON.stringify(DATA.so_cap)),
+      ngheKhac: JSON.parse(JSON.stringify(DATA.nghe_khac)),
+      openClasses: [],
+      teachers: JSON.parse(JSON.stringify((DATA.teachers || []).map(t => Object.assign({ taught2026: 0 }, t)))),
+    };
+
+
+    function buildInitialOpenClassesFromMonths() {
+      const list = [];
+      let seq = 1;
+      for (let m = 1; m <= 12; m++) {
+        const mKey = String(m);
+        const rows = state.months[mKey] || [];
+        rows.forEach(r => {
+          const sl = Number(r.sl || 0);
+          const cap = Number(r.cap || 25);
+          if (sl > 0) {
+            const gvs = (Array.isArray(r.gvs) ? r.gvs : []).filter(g => g && String(g).trim() !== "");
+            const mm = String(m).padStart(2, "0");
+            list.push({
+              id: "OC-" + (seq++),
+              month: m,
+              sec: r.sec || "Nghề khác",
+              name: r.name,
+              sl: sl,
+              cap: cap > 0 ? cap : 25,
+              teachers: gvs.length ? gvs : [""],
+              startDate: `2026-${mm}-05`,
+              endDate: `2026-${mm}-28`,
+              xkld: false,
+              ktx: true,
+            });
+          }
+        });
+      }
+      return list;
+    }
+    state.openClasses = (Array.isArray(DATA.open_classes) && DATA.open_classes.length) ? JSON.parse(JSON.stringify(DATA.open_classes)) : buildInitialOpenClassesFromMonths();
+
+    const fmt = (n) => new Intl.NumberFormat("vi-VN").format(Math.round(n || 0));
+
+    function getCourseMeta(row) {
+      const soCapList = Array.isArray(state.soCap) ? state.soCap : (DATA.so_cap || []);
+      const ngheKhacList = Array.isArray(state.ngheKhac) ? state.ngheKhac : (DATA.nghe_khac || []);
+      const list = row && row.sec === "Sơ cấp" ? soCapList : ngheKhacList;
+      if (!Array.isArray(list)) return { hours: 0, fee: 0, scale: 0, code: "" };
+      return list.find(c => c && c.name === row.name) || { hours: 0, fee: 0, scale: 0, code: "" };
+    }
+
+    function computeMonthSummary(mKey) {
+      const rows = state.months[mKey] || [];
+      let sl = 0, classes = 0, hours = 0, hp = 0, ktx = 0;
+      const gvHours = {};
+      rows.forEach(r => {
+        const meta = getCourseMeta(r);
+        const cls = (r.sl > 0 && r.cap > 0) ? Math.ceil(r.sl / r.cap) : 0;
+        const hrs = cls * meta.hours;
+        const rHp = r.sl * meta.fee;
+        const rKtx = r.sl * state.ktxPrice;
+        sl += r.sl;
+        classes += cls;
+        hours += hrs;
+        hp += rHp;
+        ktx += rKtx;
+        const activeGvs = (Array.isArray(r.gvs) ? r.gvs : []).filter(g => g && String(g).trim() !== "");
+        if (activeGvs.length > 0 && hrs > 0) {
+          const share = hrs / activeGvs.length;
+          activeGvs.forEach(g => { gvHours[g] = (gvHours[g] || 0) + share; });
+        }
+      });
+      const ocRows = (state.openClasses || []).filter(oc => Number(oc.month) === Number(mKey));
+      let xkldClasses = 0, xkldStudents = 0, ktxClasses = 0, ktxStudents = 0, openClassCount = ocRows.length;
+      ocRows.forEach(oc => {
+        const slOc = Number(oc.sl || 0);
+        const capOc = Number(oc.cap || 25);
+        const clsOc = (slOc > 0 && capOc > 0) ? Math.ceil(slOc / capOc) : 0;
+        if (oc.xkld) { xkldClasses += clsOc; xkldStudents += slOc; }
+        if (oc.ktx) { ktxClasses += clsOc; ktxStudents += slOc; }
+      });
+      let xkldMonthHp = 0, xkldMonthKtx = 0;
+      ocRows.forEach(oc => {
+        if (!oc || !oc.xkld) return;
+        const slOc = Number(oc.sl || 0);
+        const metaOc = getCourseMeta({ sec: oc.sec, name: oc.name });
+        const hpOc = slOc * Number(metaOc.fee || 0);
+        const ktxOc = oc.ktx ? slOc * Number(state.ktxPrice || 0) : 0;
+        xkldMonthHp += hpOc;
+        xkldMonthKtx += ktxOc;
+      });
+      const xkldMonthTotal = xkldMonthHp + xkldMonthKtx;
+      return { sl, classes, hours, hp, ktx, total: hp + ktx, gvHours, openClassCount, xkldClasses, xkldStudents, ktxClasses, ktxStudents, xkldMonthHp, xkldMonthKtx, xkldMonthTotal };
+    }
+
+    function computeAllSummary() {
+      let totalSl = 0, totalClasses = 0, totalHours = 0, totalHp = 0, totalKtx = 0;
+      let totalOpenClasses = 0, totalXkldClasses = 0, totalXkldStudents = 0, totalKtxClasses = 0, totalKtxStudents = 0;
+      const gvTotalHours = {};
+      const perMonth = [];
+      for (let m = 1; m <= 12; m++) {
+        const ms = computeMonthSummary(String(m));
+        perMonth.push({ m, ...ms });
+        totalSl += ms.sl;
+        totalClasses += ms.classes;
+        totalHours += ms.hours;
+        totalHp += ms.hp;
+        totalKtx += ms.ktx;
+        totalOpenClasses += ms.openClassCount || 0;
+        totalXkldClasses += ms.xkldClasses || 0;
+        totalXkldStudents += ms.xkldStudents || 0;
+        totalKtxClasses += ms.ktxClasses || 0;
+        totalKtxStudents += ms.ktxStudents || 0;
+        Object.entries(ms.gvHours).forEach(([g, h]) => {
+          gvTotalHours[g] = (gvTotalHours[g] || 0) + h;
+        });
+      }
+      let xkldHp = 0, xkldKtx = 0, xkldTotal = 0;
+      (state.openClasses || []).forEach(oc => {
+        if (!oc || !oc.xkld) return;
+        const slOc = Number(oc.sl || 0);
+        const meta = getCourseMeta({ sec: oc.sec, name: oc.name });
+        const hpOc = slOc * Number(meta.fee || 0);
+        const ktxOc = oc.ktx ? slOc * Number(state.ktxPrice || 0) : 0;
+        xkldHp += hpOc;
+        xkldKtx += ktxOc;
+        xkldTotal += hpOc + ktxOc;
+      });
+      return {
+        totalSl, totalClasses, totalHours, totalHp, totalKtx,
+        total: totalHp + totalKtx, gvTotalHours, perMonth,
+        totalOpenClasses, totalXkldClasses, totalXkldStudents, totalKtxClasses, totalKtxStudents,
+        xkldHp, xkldKtx, xkldTotal
+      };
+    }
+
+    function renderKPIs(all) {
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi"><div class="label">Tổng học viên (12 tháng)</div><div class="val">${fmt(all.totalSl)} HV</div></div>
+        <div class="kpi"><div class="label">Tổng số lớp dự kiến</div><div class="val">${fmt(all.totalClasses)} lớp</div></div>
+        <div class="kpi"><div class="label">Tổng giờ dạy phân công</div><div class="val">${fmt(all.totalHours)} giờ</div></div>
+        <div class="kpi"><div class="label">Tổng học phí</div><div class="val">${fmt(all.totalHp)} đ</div></div>
+        <div class="kpi"><div class="label">Tổng lưu trú KTX</div><div class="val">${fmt(all.totalKtx)} đ</div></div>
+        <div class="kpi" style="border-left: 4px solid var(--purple); background: #f5f3ff;"><div class="label" style="color: var(--purple);">Tổng tiền thu được</div><div class="val" style="color: var(--purple);">${fmt(all.total)} đ</div></div>
+        <div class="kpi" style="border-left: 4px solid #1d4ed8;"><div class="label">Lớp / HV XKLD</div><div class="val" style="color:#1d4ed8;">${fmt(all.totalXkldClasses)} lớp / ${fmt(all.totalXkldStudents)} HV</div></div>
+        <div class="kpi" style="border-left: 4px solid var(--accent);"><div class="label">Lớp / HV có lưu trú KTX</div><div class="val" style="color:var(--accent);">${fmt(all.totalKtxClasses)} lớp / ${fmt(all.totalKtxStudents)} HV</div></div>
+        <div class="kpi" style="border-left: 4px solid #1d4ed8; background: #eff6ff;"><div class="label" style="color:#1d4ed8;">Tổng tiền XKLD (HP + KTX)</div><div class="val" style="color:#1d4ed8;">${fmt(all.xkldTotal)} đ</div></div>
+      `;
+    }
+
+    function renderDashboard(all) {
+      const rowsHtml = all.perMonth.map(p => `
+        <tr>
+          <td class="ctr"><strong>Tháng ${p.m}</strong></td>
+          <td class="ctr">${fmt(p.sl)}</td>
+          <td class="ctr">${fmt(p.classes)}</td>
+          <td class="ctr">${fmt(p.xkldClasses)}</td>
+          <td class="ctr">${fmt(p.ktxStudents)}</td>
+          <td class="ctr">${fmt(p.hours)}</td>
+          <td class="num">${fmt(p.hp)}</td>
+          <td class="num">${fmt(p.ktx)}</td>
+          <td class="num"><strong>${fmt(p.total)}</strong></td>
+          <td class="num" style="color:#1d4ed8;font-weight:700;">${fmt(p.xkldMonthTotal || 0)}</td>
+        </tr>
+      `).join("");
+      document.getElementById("tabContent").innerHTML = `
+        <div class="toolbar">
+          <div class="toolbar-left"><strong>Bảng tổng hợp 12 tháng</strong></div>
+          <div class="toolbar-left">
+            <button class="secondary" id="exportExcelBtn" style="background:#dcfce7;color:#14532d;border-color:#86efac;">Xuất Excel (.xlsx)</button>
+            <button class="secondary" id="importExcelBtn" style="background:#fef9c3;color:#854d0e;border-color:#fde047;">Nhập từ Excel (.xlsx)</button>
+            <input type="file" id="importExcelInput" accept=".xlsx,.xls" style="display:none;" />
+            <button class="secondary" id="exportJsonBtn">Xuất JSON dữ liệu</button>
+            <button class="primary" id="resetBtn">Khôi phục dữ liệu gốc</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tháng</th><th>Số học viên</th><th>Số lớp</th><th>Lớp XKLD</th><th>HV Lưu trú KTX</th><th>Tổng giờ dạy</th>
+                <th class="ktx-h">Doanh thu học phí (VNĐ)</th><th class="ktx-h">Lưu trú KTX (VNĐ)</th><th>Tổng thu (VNĐ)</th><th class="gv-h">Tổng tiền XKLD (HP+KTX)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+              <tr class="total-row">
+                <td class="ctr">CẢ NĂM</td>
+                <td class="ctr">${fmt(all.totalSl)}</td>
+                <td class="ctr">${fmt(all.totalClasses)}</td>
+                <td class="ctr">${fmt(all.totalXkldClasses)}</td>
+                <td class="ctr">${fmt(all.totalKtxStudents)}</td>
+                <td class="ctr">${fmt(all.totalHours)}</td>
+                <td class="num">${fmt(all.totalHp)}</td>
+                <td class="num">${fmt(all.totalKtx)}</td>
+                <td class="num">${fmt(all.total)}</td>
+                <td class="num" style="color:#1d4ed8;">${fmt(all.xkldTotal || 0)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+      const exBtn = document.getElementById("exportExcelBtn");
+      if (exBtn) exBtn.onclick = exportToExcel;
+      const impBtn = document.getElementById("importExcelBtn");
+      const impInp = document.getElementById("importExcelInput");
+      if (impBtn && impInp) {
+        impBtn.onclick = () => {
+          let curUser = null;
+          try { curUser = JSON.parse(sessionStorage.getItem(AUTH_SESSION_KEY) || "null"); } catch (e) {}
+          if (!canEditUser(curUser)) {
+            alert("Chỉ tài khoản admin và phuongtt mới được phép nhập dữ liệu từ Excel.");
+            return;
+          }
+          impInp.value = "";
+          impInp.click();
+        };
+        impInp.onchange = (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (f) importExcelFile(f);
+        };
+      }
+      document.getElementById("exportJsonBtn").onclick = () => {
+        const blob = new Blob([JSON.stringify({ ktxPrice: state.ktxPrice, months: state.months }, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "ke_hoach_tan_thuan_cap_nhat.json";
+        a.click();
+      };
+      document.getElementById("resetBtn").onclick = () => {
+        let curUser = null;
+        try { curUser = JSON.parse(sessionStorage.getItem(AUTH_SESSION_KEY) || "null"); } catch (e) {}
+        if (!canEditUser(curUser)) {
+          alert("Chỉ tài khoản admin và phuongtt mới được phép khôi phục dữ liệu.");
+          return;
+        }
+        state.months = JSON.parse(JSON.stringify(DATA.months));
+        state.soCap = JSON.parse(JSON.stringify(DATA.so_cap));
+        state.ngheKhac = JSON.parse(JSON.stringify(DATA.nghe_khac));
+        state.teachers = JSON.parse(JSON.stringify((DATA.teachers || []).map(t => Object.assign({ taught2026: 0 }, t))));
+        state.ktxPrice = DATA.ktx_price;
+        document.getElementById("ktxInput").value = DATA.ktx_price;
+        const ghModalEl = document.getElementById("githubConfigModal");
+    if (ghModalEl) ghModalEl.style.display = "none";
+    const editModalEl = document.getElementById("editClassModal");
+    if (editModalEl) editModalEl.style.display = "none";
+    render();
+      };
+    }
+
+    function renderMonths() {
+      const mKey = String(state.month);
+      const rows = state.months[mKey] || [];
+      const gvOptions = ['<option value="">-- Trống --</option>'].concat(
+        (state.teachers || DATA.teachers).map(t => `<option value="${t.name}">${t.name}</option>`)
+      ).join("");
+
+      const ocMonthRows = (state.openClasses || []).filter(oc => Number(oc.month) === Number(mKey));
+      const ocMap = {};
+      ocMonthRows.forEach(oc => {
+        const key = `${oc.sec || ""}||${oc.name || ""}`;
+        const sd = String(oc.startDate || "");
+        if (!ocMap[key] || (sd && (!ocMap[key].startDate || sd < ocMap[key].startDate))) {
+          ocMap[key] = oc;
+        }
+      });
+
+      // Merge duplicate entries of the same (sec, name) in the month first
+      const mergedMap = new Map();
+      rows.forEach((r, idx) => {
+        const key = `${r.sec || ""}||${r.name || ""}`;
+        const slNum = Number(r.sl || 0);
+        const gvsClean = (Array.isArray(r.gvs) ? r.gvs : []).map(g => String(g || "").trim()).filter(Boolean);
+        if (!mergedMap.has(key)) {
+          mergedMap.set(key, {
+            idx,
+            row: Object.assign({}, r),
+            slTotal: slNum,
+            gvs: gvsClean.slice(),
+          });
+        } else {
+          const cur = mergedMap.get(key);
+          cur.slTotal += slNum;
+          gvsClean.forEach(g => {
+            if (!cur.gvs.includes(g)) cur.gvs.push(g);
+          });
+        }
+      });
+
+      const expanded = [];
+      mergedMap.forEach((entry) => {
+        const { idx, row: r, slTotal, gvs } = entry;
+        if (slTotal <= 0) return;
+
+        const matchType = state.typeFilter === "all" || r.sec === state.typeFilter;
+        const matchSearch = !state.search || r.name.toLowerCase().includes(state.search.toLowerCase());
+        if (!matchType || !matchSearch) return;
+
+        const ocMatch = ocMap[`${r.sec || ""}||${r.name || ""}`];
+        const mm = String(state.month).padStart(2, "0");
+        const startDate = (ocMatch && ocMatch.startDate) ? ocMatch.startDate : `2026-${mm}-01`;
+        const endDate = (ocMatch && ocMatch.endDate) ? ocMatch.endDate : `2026-${mm}-28`;
+
+        if (gvs.length > 1) {
+          const eachSl = Math.floor(slTotal / gvs.length);
+          const remSl = slTotal - eachSl * gvs.length;
+          gvs.forEach((gvName, gIdx) => {
+            expanded.push({
+              idx,
+              row: Object.assign({}, r, { sl: slTotal }),
+              gvName,
+              khoaLabel: `Khóa ${gIdx + 1}`,
+              slPart: gIdx === 0 ? eachSl + remSl : eachSl,
+              isSplit: true,
+              startDate,
+              endDate,
+            });
+          });
+        } else {
+          expanded.push({
+            idx,
+            row: Object.assign({}, r, { sl: slTotal }),
+            gvName: gvs[0] || "",
+            khoaLabel: "",
+            slPart: slTotal,
+            isSplit: false,
+            startDate,
+            endDate,
+          });
+        }
+      });
+
+      expanded.sort((a, b) => {
+        const cmpDate = String(a.startDate || "").localeCompare(String(b.startDate || ""));
+        if (cmpDate !== 0) return cmpDate;
+        return Number(a.row.stt || 0) - Number(b.row.stt || 0);
+      });
+
+      const bodyHtml = expanded.length ? expanded.map((item, dispIdx) => {
+        const { idx, row: r, gvName, khoaLabel, slPart, isSplit, startDate, endDate } = item;
+        const meta = getCourseMeta(r);
+        const capVal = Number(r.cap || 25);
+        const cls = (slPart > 0 && capVal > 0) ? Math.ceil(slPart / capVal) : 0;
+        const hrs = cls * Number(meta.hours || 0);
+        const hp = slPart * Number(meta.fee || 0);
+        const ktx = slPart * Number(state.ktxPrice || 0);
+        const opts = gvOptions.replace(`value="${gvName}"`, `value="${gvName}" selected`);
+
+        return `
+          <tr>
+            <td class="ctr">${dispIdx + 1}</td>
+            <td class="ctr"><strong>${escAttr(startDate)}</strong><div style="font-size:11px;color:#64748b;">→ ${escAttr(endDate)}</div></td>
+            <td>
+              <strong>${escAttr(r.name)}</strong>
+              <div style="font-size:11.5px;color:#475569;margin-top:2px;">${escAttr(r.sec || "")}</div>
+              ${isSplit ? `<span class="badge badge-xkld" style="margin-top:3px;">${escAttr(khoaLabel)}</span>` : ""}
+            </td>
+            <td class="num">${fmt(meta.fee)}</td>
+            <td class="ctr">${fmt(meta.hours)}</td>
+            <td class="ctr">${isSplit ? `<strong>${fmt(slPart)}</strong>` : `<input class="cell-num" type="number" min="0" data-idx="${idx}" data-field="sl" value="${r.sl}" />`}</td>
+            <td class="ctr"><input class="cell-num" type="number" min="1" data-idx="${idx}" data-field="cap" value="${r.cap}" /></td>
+            <td class="ctr"><strong>${cls}</strong></td>
+            <td class="ctr">${fmt(hrs)}</td>
+            <td class="num">${fmt(hp)}</td>
+            <td class="num">${fmt(ktx)}</td>
+            <td class="ctr"><select class="cell-gv" data-idx="${idx}" data-k="0">${opts}</select></td>
+          </tr>
+        `;
+      }).join("") : `<tr><td colspan="13" class="ctr">Không có ngành nghề nào mở lớp trong tháng ${state.month}.</td></tr>`;
+
+      const chips = Array.from({ length: 12 }, (_, i) => i + 1).map(m =>
+        `<button class="m-chip ${m === state.month ? "active" : ""}" data-m="${m}">Tháng ${m}</button>`
+      ).join("");
+
+      const activeRows = Array.from(mergedMap.values()).filter(e => Number(e.slTotal || 0) > 0);
+      const mSummary = computeMonthSummary(mKey);
+      const openCourses = activeRows.map(e => {
+        const r = e.row;
+        const slVal = e.slTotal;
+        const meta = getCourseMeta(r);
+        const cls = (slVal > 0 && r.cap > 0) ? Math.ceil(slVal / r.cap) : 0;
+        return `${r.name} (${slVal} HV, ${cls} lớp)`;
+      });
+      const assignedGvs = Object.keys(mSummary.gvHours);
+      const courseTagsHtml = openCourses.length
+        ? openCourses.map(c => `<span class="tag">${c}</span>`).join("")
+        : `<span style="color:#64748b;font-style:italic;">Chưa có ngành nghề nào mở lớp trong tháng này.</span>`;
+      const gvTagsHtml = assignedGvs.length
+        ? assignedGvs.map(g => `<span class="tag gv">${g} (${mSummary.gvHours[g].toFixed(1)} giờ)</span>`).join("")
+        : `<span style="color:#64748b;font-style:italic;">Chưa có giáo viên nào được phân công trong tháng này.</span>`;
+
+      const reportCardHtml = `
+        <div class="report-card">
+          <h3>
+            <span>BÁO CÁO TỔNG HỢP — THÁNG ${state.month}</span>
+            <span style="font-size:12px;font-weight:600;color:#475569;">Đơn giá KTX: ${fmt(state.ktxPrice)} đ/HV/tháng</span>
+          </h3>
+          <div class="report-stats">
+            <div class="r-stat"><div class="r-lbl">SL học viên học nghề</div><div class="r-val">${fmt(mSummary.sl)} HV</div></div>
+            <div class="r-stat"><div class="r-lbl">SL học viên lưu trú KTX</div><div class="r-val">${fmt(mSummary.sl)} HV</div></div>
+            <div class="r-stat accent"><div class="r-lbl">Số tiền học phí</div><div class="r-val">${fmt(mSummary.hp)} đ</div></div>
+            <div class="r-stat accent"><div class="r-lbl">Số tiền lưu trú KTX</div><div class="r-val">${fmt(mSummary.ktx)} đ</div></div>
+            <div class="r-stat purple"><div class="r-lbl">Tổng tiền thu được</div><div class="r-val">${fmt(mSummary.total)} đ</div></div>
+          </div>
+          <div class="report-lists">
+            <div class="r-list-box">
+              <div class="r-title">Ngành nghề có mở lớp (${openCourses.length} ngành/nghề — ${fmt(mSummary.classes)} lớp)</div>
+              <div class="tag-list">${courseTagsHtml}</div>
+            </div>
+            <div class="r-list-box">
+              <div class="r-title">Giáo viên tham gia giảng dạy (${assignedGvs.length} giáo viên — ${fmt(mSummary.hours)} giờ)</div>
+              <div class="tag-list">${gvTagsHtml}</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("tabContent").innerHTML = `
+        <div class="month-bar">${chips}</div>
+        ${reportCardHtml}
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <input type="text" id="searchInput" placeholder="Tìm tên nghề..." value="${state.search}" />
+            <select id="typeFilter">
+              <option value="all" ${state.typeFilter === "all" ? "selected" : ""}>Tất cả hệ</option>
+              <option value="Sơ cấp" ${state.typeFilter === "Sơ cấp" ? "selected" : ""}>Sơ cấp</option>
+              <option value="Nghề khác" ${state.typeFilter === "Nghề khác" ? "selected" : ""}>Nghề khác</option>
+            </select>
+          </div>
+          <div class="toolbar-left">
+            <span class="badge badge-xkld">Chỉ hiện nghề mở lớp · Tách Khóa 1, 2, 3…</span>
+            <button class="secondary" id="exportExcelMonthBtn" style="background:#dcfce7;color:#14532d;border-color:#86efac;">Xuất Excel (.xlsx)</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>STT</th><th>Thời gian mở lớp</th><th>Tên ngành / nghề</th><th>Học phí</th><th>Giờ/lớp</th>
+                <th>SL HV</th><th>HV/lớp</th><th>Số lớp</th><th>Tổng giờ</th>
+                <th class="ktx-h">Thành tiền HP</th><th class="ktx-h">Lưu trú KTX</th>
+                <th class="gv-h">GV phụ trách</th>
+              </tr>
+            </thead>
+            <tbody>${bodyHtml}</tbody>
+          </table>
+        </div>
+      `;
+
+      const exMBtn = document.getElementById("exportExcelMonthBtn");
+      if (exMBtn) exMBtn.onclick = exportToExcel;
+      document.querySelectorAll(".m-chip").forEach(btn => {
+        btn.onclick = () => { state.month = Number(btn.dataset.m); render(); };
+      });
+      document.getElementById("searchInput").oninput = (e) => { state.search = e.target.value; renderMonths(); };
+      document.getElementById("typeFilter").onchange = (e) => { state.typeFilter = e.target.value; renderMonths(); };
+      document.querySelectorAll("input.cell-num").forEach(inp => {
+        inp.onchange = (e) => {
+          const idx = Number(e.target.dataset.idx);
+          const field = e.target.dataset.field;
+          state.months[mKey][idx][field] = Math.max(0, Number(e.target.value || 0));
+          render();
+        };
+      });
+      document.querySelectorAll("select.cell-gv").forEach(sel => {
+        sel.onchange = (e) => {
+          const idx = Number(e.target.dataset.idx);
+          const k = Number(e.target.dataset.k);
+          const curGvs = Array.isArray(state.months[mKey][idx].gvs) ? state.months[mKey][idx].gvs : ["", "", "", "", "", ""];
+          curGvs[k] = e.target.value;
+          state.months[mKey][idx].gvs = curGvs;
+          render();
+        };
+      });
+    }
+
+    function renderTeachers(all) {
+      let curUser = null;
+      try { curUser = JSON.parse(sessionStorage.getItem(AUTH_SESSION_KEY) || "null"); } catch (e) {}
+      const canEdit = canEditUser(curUser);
+
+      if (!Array.isArray(state.teachers) || !state.teachers.length) {
+        state.teachers = JSON.parse(JSON.stringify((DATA.teachers || []).map(t => Object.assign({ taught2026: 0 }, t))));
+      }
+
+      const rows = state.teachers.map((t, idx) => {
+        const quota = Number(t.quota || 515);
+        const reduction = Number(t.reduction || 0);
+        const taught2026 = Number(t.taught2026 || 0);
+        const remain = Math.max(0, quota - reduction - taught2026);
+        const assigned = all.gvTotalHours[t.name] || 0;
+        const diff = assigned - remain;
+        let badge = '<span class="badge b-none">Không có lớp mở</span>';
+        if (assigned > 0 && diff > 0.05) badge = '<span class="badge b-over">Vượt giờ</span>';
+        else if (assigned > 0 && Math.abs(diff) <= 0.05) badge = '<span class="badge b-ok">Đủ định mức</span>';
+        else if (assigned > 0) badge = '<span class="badge b-warn">Chưa đủ định mức</span>';
+
+        const roleCell = canEdit
+          ? `<input class="cell-gv-txt" type="text" data-idx="${idx}" data-field="role" value="${escAttr(t.role || "")}" />`
+          : escAttr(t.role || "");
+        const redCell = canEdit
+          ? `<input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="${idx}" data-field="reduction" value="${reduction}" />`
+          : reduction.toFixed(1);
+        const taughtCell = canEdit
+          ? `<input class="cell-gv-num" type="number" min="0" step="0.25" data-idx="${idx}" data-field="taught2026" value="${taught2026}" />`
+          : taught2026.toFixed(1);
+
+        return `
+          <tr>
+            <td class="ctr">${t.stt || (idx + 1)}</td>
+            <td><strong>${escAttr(t.name)}</strong></td>
+            <td class="ctr">${roleCell}</td>
+            <td class="ctr">${canEdit ? `<input class="cell-gv-num" type="number" min="0" step="0.5" data-idx="${idx}" data-field="quota" value="${quota}" />` : quota.toFixed(1)}</td>
+            <td class="ctr">${redCell}</td>
+            <td class="ctr">${taughtCell}</td>
+            <td class="ctr"><strong>${remain.toFixed(1)}</strong></td>
+            <td class="ctr"><strong>${assigned.toFixed(1)}</strong></td>
+            <td class="ctr">${(diff >= 0 ? "+" : "") + diff.toFixed(1)}</td>
+            <td class="ctr">${badge}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("tabContent").innerHTML = `
+        <div class="toolbar">
+          <div class="toolbar-left"><strong>Giờ chuẩn &amp; Phân công giáo viên</strong></div>
+          <div class="toolbar-left">
+            <span class="badge badge-xkld">${canEdit ? "Có thể sửa Định mức, Chức vụ, Giảm trừ, Đã dạy 2026" : "Chế độ chỉ xem"}</span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>STT</th><th>Họ và tên giáo viên</th><th>Chức vụ</th><th>Định mức</th>
+                <th>Số giờ giảm trừ</th><th>Số giờ đã dạy năm 2026</th><th>Còn phải dạy</th>
+                <th class="gv-h">Tổng giờ phân công</th><th class="gv-h">Chênh lệch</th><th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+
+      if (canEdit) {
+        document.querySelectorAll("input.cell-gv-txt").forEach(inp => {
+          inp.onchange = (e) => {
+            const idx = Number(e.target.dataset.idx);
+            const field = e.target.dataset.field;
+            if (!state.teachers[idx]) return;
+            state.teachers[idx][field] = e.target.value.trim();
+            renderKPIs(computeAllSummary());
+          };
+        });
+        document.querySelectorAll("input.cell-gv-num").forEach(inp => {
+          inp.onchange = (e) => {
+            const idx = Number(e.target.dataset.idx);
+            const field = e.target.dataset.field;
+            if (!state.teachers[idx]) return;
+            state.teachers[idx][field] = Math.max(0, Number(e.target.value || 0));
+            render();
+          };
+        });
+      }
+    }
+
+    function escAttr(v) {
+      return String(v ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function renderCourses() {
+      let curUser = null;
+      try { curUser = JSON.parse(sessionStorage.getItem(AUTH_SESSION_KEY) || "null"); } catch (e) {}
+      const isAdmin = isAdminUser(curUser);
+
+      const soCapArr = Array.isArray(state.soCap) ? state.soCap : [];
+      const ngheKhacArr = Array.isArray(state.ngheKhac) ? state.ngheKhac : [];
+
+      const allC = soCapArr.map((c, i) => ({ secKey: "soCap", secLabel: "Sơ cấp", idx: i, c }))
+        .concat(ngheKhacArr.map((c, i) => ({ secKey: "ngheKhac", secLabel: "Nghề khác", idx: i, c })));
+
+      const rowsHtml = allC.map(({ secKey, secLabel, idx, c }, i) => {
+        const curType = c.type || secLabel;
+        if (!isAdmin) {
+          return `
+            <tr>
+              <td class="ctr">${i + 1}</td>
+              <td><strong>${escAttr(c.name)}</strong></td>
+              <td class="ctr">${escAttr(curType)}</td>
+              <td class="ctr">${escAttr(c.code || "-")}</td>
+              <td class="ctr">${fmt(c.hours)}</td>
+              <td class="ctr">${fmt(c.scale)}</td>
+              <td class="num"><strong>${fmt(c.fee)}</strong></td>
+            </tr>
+          `;
+        }
+        return `
+          <tr>
+            <td class="ctr"><strong>${i + 1}</strong></td>
+            <td><input class="cell-course" type="text" data-sec="${secKey}" data-idx="${idx}" data-field="name" value="${escAttr(c.name)}" /></td>
+            <td class="ctr">
+              <select class="cell-course-type" data-sec="${secKey}" data-idx="${idx}" data-field="type">
+                <option value="Sơ cấp" ${curType === "Sơ cấp" ? "selected" : ""}>Sơ cấp</option>
+                <option value="Nghề khác" ${curType === "Nghề khác" ? "selected" : ""}>Nghề khác</option>
+              </select>
+            </td>
+            <td class="ctr"><input class="cell-course-sm" type="text" data-sec="${secKey}" data-idx="${idx}" data-field="code" value="${escAttr(c.code || "")}" /></td>
+            <td class="ctr"><input class="cell-course-sm" type="number" min="0" data-sec="${secKey}" data-idx="${idx}" data-field="hours" value="${Number(c.hours || 0)}" /></td>
+            <td class="ctr"><input class="cell-course-sm" type="number" min="0" data-sec="${secKey}" data-idx="${idx}" data-field="scale" value="${Number(c.scale || 0)}" /></td>
+            <td class="num"><input class="cell-course-sm" style="width:110px;text-align:right;" type="number" min="0" step="10000" data-sec="${secKey}" data-idx="${idx}" data-field="fee" value="${Number(c.fee || 0)}" /></td>
+          </tr>
+        `;
+      }).join("");
+
+      const addBoxHtml = isAdmin ? `
+        <div class="course-admin-box">
+          <h4>Thêm ngành / nghề mới (STT tự động đánh số, không sửa được STT)</h4>
+          <form id="addCourseForm" class="course-form-grid">
+            <input id="newCourseName" type="text" placeholder="Tên ngành / nghề mới..." required />
+            <select id="newCourseType">
+              <option value="Sơ cấp">Sơ cấp</option>
+              <option value="Nghề khác">Nghề khác</option>
+            </select>
+            <input id="newCourseCode" type="text" placeholder="Mã nghề (nếu có)" />
+            <input id="newCourseHours" type="number" min="0" placeholder="Giờ/lớp" value="0" />
+            <input id="newCourseScale" type="number" min="0" placeholder="Quy mô/năm" value="0" />
+            <input id="newCourseFee" type="number" min="0" step="10000" placeholder="Học phí (VNĐ)" value="0" />
+            <button type="submit" class="primary">Thêm mới</button>
+          </form>
+        </div>
+      ` : "";
+
+      document.getElementById("tabContent").innerHTML = `
+        ${addBoxHtml}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>STT</th><th>Tên ngành / nghề</th><th>Hệ đào tạo</th><th>Mã nghề</th><th>Thời gian (giờ)</th><th>Quy mô/năm</th><th class="ktx-h">Học phí (VNĐ/HV)</th></tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+
+      if (isAdmin) {
+        document.querySelectorAll("input.cell-course, input.cell-course-sm, select.cell-course-type").forEach(el => {
+          el.onchange = (e) => {
+            const secKey = e.target.dataset.sec;
+            const idx = Number(e.target.dataset.idx);
+            const field = e.target.dataset.field;
+            const target = state[secKey] && state[secKey][idx];
+            if (!target) return;
+            const oldName = target.name;
+            if (field === "hours" || field === "scale" || field === "fee") {
+              target[field] = Math.max(0, Number(e.target.value || 0));
+            } else {
+              target[field] = e.target.value.trim();
+            }
+            if (field === "name" && target.name && target.name !== oldName) {
+              Object.keys(state.months).forEach(mKey => {
+                (state.months[mKey] || []).forEach(r => {
+                  if (r.name === oldName) r.name = target.name;
+                });
+              });
+            }
+            renderKPIs(computeAllSummary());
+          };
+        });
+
+        const form = document.getElementById("addCourseForm");
+        if (form) {
+          form.onsubmit = (e) => {
+            e.preventDefault();
+            const name = document.getElementById("newCourseName").value.trim();
+            const type = document.getElementById("newCourseType").value;
+            const code = document.getElementById("newCourseCode").value.trim();
+            const hours = Math.max(0, Number(document.getElementById("newCourseHours").value || 0));
+            const scale = Math.max(0, Number(document.getElementById("newCourseScale").value || 0));
+            const fee = Math.max(0, Number(document.getElementById("newCourseFee").value || 0));
+            if (!name) return;
+
+            const isSoCap = type === "Sơ cấp";
+            const list = isSoCap ? state.soCap : state.ngheKhac;
+            const newStt = list.length + 1;
+            const capDefault = (!isSoCap && name.toLowerCase().includes("ai")) ? 50 : 25;
+            list.push({ stt: newStt, name, code, hours, scale, fee, type, max_class: capDefault });
+
+            const secLabel = isSoCap ? "Sơ cấp" : "Nghề khác";
+            Object.keys(state.months).forEach(mKey => {
+              state.months[mKey].push({
+                sec: secLabel,
+                stt: newStt,
+                name,
+                sl: 0,
+                cap: capDefault,
+                gvs: ["", "", "", "", "", ""],
+              });
+            });
+            render();
+          };
+        }
+      }
+    }
+
+    // --- Google Sheets Sync Helpers ---
+    const SHEETS_STORAGE_KEY = "tan_thuan_sheets_url_v1";
+    let sheetsApiUrl = localStorage.getItem(SHEETS_STORAGE_KEY) || "";
+
+    function setSheetsStatus(msg, isErr = false) {
+      const el = document.getElementById("sheetsStatus");
+      if (!el) return;
+      el.textContent = msg;
+      el.style.color = isErr ? "#fecaca" : "#dcfce7";
+    }
+
+    async function loadFromSheets(silent = false) {
+      if (!sheetsApiUrl) {
+        if (!silent) alert("Vui lòng nhập Web App URL của Google Apps Script trước.");
+        return;
+      }
+      setSheetsStatus("Đang tải từ Sheets...");
+      try {
+        const res = await fetch(sheetsApiUrl, { method: "GET" });
+        const json = await res.json();
+        if (json.ok && json.payload) {
+          const parsed = typeof json.payload === "string" ? JSON.parse(json.payload) : json.payload;
+          if (parsed.months) state.months = parsed.months;
+          if (Array.isArray(parsed.soCap)) state.soCap = parsed.soCap;
+          if (Array.isArray(parsed.ngheKhac)) state.ngheKhac = parsed.ngheKhac;
+          if (Array.isArray(parsed.openClasses)) state.openClasses = parsed.openClasses;
+          if (Array.isArray(parsed.teachers)) state.teachers = parsed.teachers.map(t => Object.assign({ taught2026: 0 }, t));
+          if (typeof parsed.ktxPrice === "number") {
+            state.ktxPrice = parsed.ktxPrice;
+            document.getElementById("ktxInput").value = parsed.ktxPrice;
+          }
+          render();
+          setSheetsStatus("Đã đồng bộ từ Sheets");
+        } else {
+          setSheetsStatus("Sheets chưa có dữ liệu lưu");
+        }
+      } catch (err) {
+        setSheetsStatus("Lỗi tải Sheets", true);
+        if (!silent) alert("Không tải được từ Google Sheets: " + err.message);
+      }
+    }
+
+    async function saveToSheets() {
+      let curUser = null;
+      try { curUser = JSON.parse(sessionStorage.getItem(AUTH_SESSION_KEY) || "null"); } catch (e) {}
+      if (!canEditUser(curUser)) {
+        alert("Chỉ tài khoản admin và phuongtt mới được phép lưu lên Google Sheets.");
+        return;
+      }
+      if (!sheetsApiUrl) {
+        alert("Vui lòng nhập Web App URL của Google Apps Script trước.");
+        return;
+      }
+      setSheetsStatus("Đang lưu lên Sheets...");
+      try {
+        const res = await fetch(sheetsApiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            data: {
+              ktxPrice: state.ktxPrice,
+              months: state.months,
+              soCap: state.soCap,
+              ngheKhac: state.ngheKhac,
+              openClasses: state.openClasses,
+              teachers: state.teachers
+            }
+          })
+        });
+        const json = await res.json();
+        if (json.ok) {
+          const t = json.saved_at ? new Date(json.saved_at).toLocaleTimeString("vi-VN") : "vừa xong";
+          setSheetsStatus("Đã lưu Sheets (" + t + ")");
+          alert("Đã lưu dữ liệu lên Google Sheets thành công.");
+        } else {
+          setSheetsStatus("Lưu thất bại", true);
+          alert("Lưu thất bại: " + (json.error || "Không rõ nguyên nhân"));
+        }
+      } catch (err) {
+        setSheetsStatus("Lỗi lưu Sheets", true);
+        alert("Lỗi khi lưu lên Google Sheets: " + err.message);
+      }
+    }
+
+
+    // --- Authentication matching sheet 'TaiKhoan' in Excel ---
+    const DEFAULT_USERS = [
+      { username: "admin", password: "admin123", fullName: "Quản trị viên", role: "Admin" },
+      { username: "phuongtt", password: "123456", fullName: "Trần Thế Phương", role: "Tổ phó" },
+      { username: "gdnn", password: "gdnn2026", fullName: "Tổ GDNN", role: "Viewer" },
+      { username: "giaovu", password: "123456", fullName: "Bộ phận Giáo vụ", role: "Viewer" },
+    ];
+    const AUTH_SESSION_KEY = "tan_thuan_auth_user_v1";
+
+    const EDIT_ALLOWED_USERS = ["admin", "phuongtt"];
+    const ADMIN_ONLY_USERS = ["admin"];
+
+    function canEditUser(user) {
+      return !!(user && EDIT_ALLOWED_USERS.includes(String(user.username || "").trim().toLowerCase()));
+    }
+
+    function isAdminUser(user) {
+      return !!(user && ADMIN_ONLY_USERS.includes(String(user.username || "").trim().toLowerCase()));
+    }
+
+    function applyAuthUI(user) {
+      const overlay = document.getElementById("loginOverlay");
+      const pill = document.getElementById("userPill");
+      const nameEl = document.getElementById("currentUserName");
+      const banner = document.getElementById("readonlyBanner");
+      const saveBtn = document.getElementById("saveSheetsBtn");
+      const ktxInp = document.getElementById("ktxInput");
+
+      const ocTabBtn = document.getElementById("openClassTabBtn");
+      if (user) {
+        const allowEdit = canEditUser(user);
+        if (ocTabBtn) ocTabBtn.style.display = allowEdit ? "inline-block" : "none";
+        if (!allowEdit && state.tab === "openclass") state.tab = "dashboard";
+        overlay.style.display = "none";
+        pill.style.display = "inline-flex";
+        nameEl.textContent = `${user.fullName} (${allowEdit ? "Được phép thao tác" : "Chỉ xem"})`;
+        document.body.classList.toggle("is-readonly", !allowEdit);
+        if (banner) banner.style.display = allowEdit ? "none" : "block";
+        const ghBtn = document.getElementById("pushGithubBtn");
+        if (saveBtn) saveBtn.disabled = !allowEdit;
+        if (ghBtn) {
+          ghBtn.disabled = !allowEdit;
+          ghBtn.style.opacity = allowEdit ? "1" : "0.5";
+          ghBtn.style.cursor = allowEdit ? "pointer" : "not-allowed";
+        }
+        if (ktxInp) ktxInp.disabled = !allowEdit;
+      } else {
+        if (ocTabBtn) ocTabBtn.style.display = "none";
+        overlay.style.display = "flex";
+        pill.style.display = "none";
+        nameEl.textContent = "";
+        document.body.classList.remove("is-readonly");
+        if (banner) banner.style.display = "none";
+      }
+    }
+
+    const savedUserRaw = sessionStorage.getItem(AUTH_SESSION_KEY);
+    if (savedUserRaw) {
+      try { applyAuthUI(JSON.parse(savedUserRaw)); } catch (e) { applyAuthUI(null); }
+    } else {
+      applyAuthUI(null);
+    }
+
+    document.getElementById("loginForm").onsubmit = (e) => {
+      e.preventDefault();
+      const u = document.getElementById("loginUser").value.trim();
+      const p = document.getElementById("loginPass").value;
+      const errEl = document.getElementById("loginError");
+      const found = DEFAULT_USERS.find(x => x.username === u && x.password === p);
+      if (!found) {
+        errEl.textContent = "Sai tên đăng nhập hoặc mật khẩu.";
+        return;
+      }
+      errEl.textContent = "";
+      sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(found));
+      applyAuthUI(found);
+      render();
+    };
+
+    document.getElementById("logoutBtn").onclick = () => {
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+      document.getElementById("loginPass").value = "";
+      applyAuthUI(null);
+    };
+
+
+    // --- Export Excel (.xlsx) via SheetJS ---
+    function exportToExcel() {
+      if (typeof XLSX === "undefined") {
+        alert("Không tải được thư viện xuất Excel (SheetJS). Vui lòng kiểm tra kết nối Internet và thử lại.");
+        return;
+      }
+      const all = computeAllSummary();
+      const wb = XLSX.utils.book_new();
+
+      // Sheet 1: Tổng hợp 12 tháng
+      const sumRows = [
+        ["BẢNG TỔNG HỢP KẾ HOẠCH ĐÀO TẠO 12 THÁNG — TT GDNN-GDTX TÂN THUẬN"],
+        ["Đơn giá lưu trú KTX (VNĐ/HV/tháng):", state.ktxPrice],
+        [],
+        ["Tháng", "Số học viên", "Số lớp", "Tổng giờ dạy", "Doanh thu học phí (VNĐ)", "Lưu trú KTX (VNĐ)", "Tổng thu (VNĐ)"]
+      ];
+      all.perMonth.forEach(p => {
+        sumRows.push([`Tháng ${p.m}`, p.sl, p.classes, p.hours, p.hp, p.ktx, p.total]);
+      });
+      sumRows.push(["CẢ NĂM", all.totalSl, all.totalClasses, all.totalHours, all.totalHp, all.totalKtx, all.total]);
+      const wsSum = XLSX.utils.aoa_to_sheet(sumRows);
+      wsSum["!cols"] = [{ wch: 14 }, { wch: 14 }, { wch: 12 }, { wch: 14 }, { wch: 24 }, { wch: 20 }, { wch: 22 }];
+      XLSX.utils.book_append_sheet(wb, wsSum, "Tổng hợp 12 tháng");
+
+      // Sheet 2: Danh mục ngành & Học phí
+      const courseRows = [
+        ["STT", "Tên ngành / nghề", "Hệ đào tạo", "Mã nghề", "Thời gian (giờ)", "Quy mô/năm", "Học phí (VNĐ/HV)"]
+      ];
+      state.soCap.concat(state.ngheKhac).forEach((c, i) => {
+        courseRows.push([i + 1, c.name, c.type || "", c.code || "", c.hours, c.scale, c.fee]);
+      });
+      const wsCourse = XLSX.utils.aoa_to_sheet(courseRows);
+      wsCourse["!cols"] = [{ wch: 6 }, { wch: 42 }, { wch: 16 }, { wch: 12 }, { wch: 16 }, { wch: 14 }, { wch: 18 }];
+      XLSX.utils.book_append_sheet(wb, wsCourse, "Danh mục ngành");
+
+      // Sheet 3: Phân công GV & Giờ chuẩn
+      const gvRows = [
+        ["STT", "Họ và tên giáo viên", "Chức vụ", "Định mức", "Giảm trừ tối đa", "Còn phải dạy", "Tổng giờ phân công", "Chênh lệch", "Trạng thái"]
+      ];
+      (state.teachers || DATA.teachers).forEach(t => {
+        const assigned = all.gvTotalHours[t.name] || 0;
+        const diff = assigned - t.remain;
+        let status = "Không có lớp mở";
+        if (assigned > 0 && diff > 0.05) status = "Vượt giờ";
+        else if (assigned > 0 && Math.abs(diff) <= 0.05) status = "Đủ định mức";
+        else if (assigned > 0) status = "Chưa đủ định mức";
+        gvRows.push([t.stt, t.name, t.role, t.quota, t.reduction, t.remain, Number(assigned.toFixed(1)), Number(diff.toFixed(1)), status]);
+      });
+      const wsGv = XLSX.utils.aoa_to_sheet(gvRows);
+      wsGv["!cols"] = [{ wch: 6 }, { wch: 24 }, { wch: 24 }, { wch: 12 }, { wch: 16 }, { wch: 14 }, { wch: 20 }, { wch: 14 }, { wch: 18 }];
+      XLSX.utils.book_append_sheet(wb, wsGv, "Phan cong GV");
+
+      // Sheets 4..15: Tháng 1..12
+      for (let m = 1; m <= 12; m++) {
+        const mKey = String(m);
+        const rows = state.months[mKey] || [];
+        const ms = computeMonthSummary(mKey);
+        const mAoa = [
+          [`BÁO CÁO TỔNG HỢP & PHÂN CÔNG GIẢNG DẠY — THÁNG ${m}`],
+          ["SL học viên học nghề:", ms.sl, "SL lưu trú KTX:", ms.sl, "Tiền học phí:", ms.hp, "Tiền KTX:", ms.ktx, "Tổng thu:", ms.total],
+          [],
+          ["STT", "Tên ngành / nghề", "Hệ", "Học phí", "Giờ/lớp", "SL HV", "HV/lớp", "Số lớp", "Tổng giờ", "Thành tiền HP", "Lưu trú KTX", "GV 1", "GV 2", "GV 3", "GV 4", "GV 5", "GV 6"]
+        ];
+        rows.forEach(r => {
+          const meta = getCourseMeta(r);
+          const cls = (r.sl > 0 && r.cap > 0) ? Math.ceil(r.sl / r.cap) : 0;
+          const hrs = cls * meta.hours;
+          const hp = r.sl * meta.fee;
+          const ktx = r.sl * state.ktxPrice;
+          mAoa.push([r.stt, r.name, r.sec, meta.fee, meta.hours, r.sl, r.cap, cls, hrs, hp, ktx, r.gvs[0] || "", r.gvs[1] || "", r.gvs[2] || "", r.gvs[3] || "", r.gvs[4] || "", r.gvs[5] || ""]);
+        });
+        const wsM = XLSX.utils.aoa_to_sheet(mAoa);
+        wsM["!cols"] = [
+          { wch: 6 }, { wch: 38 }, { wch: 15 }, { wch: 13 }, { wch: 10 },
+          { wch: 8 }, { wch: 8 }, { wch: 8 }, { wch: 10 }, { wch: 16 }, { wch: 15 },
+          { wch: 20 }, { wch: 20 }, { wch: 20 }, { wch: 20 }, { wch: 20 }, { wch: 20 }
+        ];
+        XLSX.utils.book_append_sheet(wb, wsM, `Tháng ${m}`);
+      }
+
+      const today = new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(wb, `Ke_Hoach_Phan_Cong_Tan_Thuan_${today}.xlsx`);
+    }
+
+    function importExcelFile(file) {
+      let curUser = null;
+      try { curUser = JSON.parse(sessionStorage.getItem(AUTH_SESSION_KEY) || "null"); } catch (e) {}
+      if (!canEditUser(curUser)) {
+        alert("Chỉ tài khoản admin và phuongtt mới được phép nhập dữ liệu từ Excel.");
+        return;
+      }
+      if (!file) return;
+      if (typeof XLSX === "undefined") {
+        alert("Không tải được thư viện đọc Excel (SheetJS). Vui lòng kiểm tra kết nối Internet.");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        try {
+          const data = new Uint8Array(evt.target.result);
+          const wb = XLSX.read(data, { type: "array" });
+
+          // 1. Read KTX price from Tổng hợp 12 tháng if present
+          const wsSum = wb.Sheets["Tổng hợp 12 tháng"];
+          if (wsSum) {
+            const sumAoa = XLSX.utils.sheet_to_json(wsSum, { header: 1 });
+            if (sumAoa[1] && typeof sumAoa[1][1] === "number" && sumAoa[1][1] >= 0) {
+              state.ktxPrice = Number(sumAoa[1][1]);
+              const ktxInp = document.getElementById("ktxInput");
+              if (ktxInp) ktxInp.value = state.ktxPrice;
+            }
+          }
+
+          // 2. Read Danh mục ngành if present
+          const wsCourse = wb.Sheets["Danh mục ngành"];
+          if (wsCourse) {
+            const cRows = XLSX.utils.sheet_to_json(wsCourse, { header: 1 }).slice(1);
+            const newSoCap = [];
+            const newNgheKhac = [];
+            cRows.forEach((r, i) => {
+              if (!r || !r[1]) return;
+              const name = String(r[1]).trim();
+              const type = String(r[2] || "").trim() || "Nghề khác";
+              const code = String(r[3] || "").trim();
+              const hours = Number(r[4] || 0);
+              const scale = Number(r[5] || 0);
+              const fee = Number(r[6] || 0);
+              const item = {
+                stt: (type === "Sơ cấp" ? newSoCap.length : newNgheKhac.length) + 1,
+                name, code, hours, scale, fee, type,
+                max_class: (!type.includes("Sơ cấp") && name.toLowerCase().includes("ai")) ? 50 : 25
+              };
+              if (type === "Sơ cấp") newSoCap.push(item);
+              else newNgheKhac.push(item);
+            });
+            if (newSoCap.length) state.soCap = newSoCap;
+            if (newNgheKhac.length) state.ngheKhac = newNgheKhac;
+          }
+
+          // 3. Read Tháng 1..12 sheets
+          let importedMonths = 0;
+          const rebuiltOpenClasses = [];
+          let ocSeq = 1;
+
+          for (let m = 1; m <= 12; m++) {
+            const sheetName = `Tháng ${m}`;
+            const wsM = wb.Sheets[sheetName];
+            if (!wsM) continue;
+            const mAoa = XLSX.utils.sheet_to_json(wsM, { header: 1 });
+            const headerRowIdx = mAoa.findIndex(r => Array.isArray(r) && r[0] === "STT" && r[1] === "Tên ngành / nghề");
+            if (headerRowIdx === -1) continue;
+
+            const dataRows = mAoa.slice(headerRowIdx + 1).filter(r => Array.isArray(r) && r[1]);
+            const baseList = JSON.parse(JSON.stringify(DATA.months[String(m)] || []));
+            const monthEntries = [];
+
+            dataRows.forEach((r, idx) => {
+              const name = String(r[1] || "").trim();
+              const sec = String(r[2] || "Nghề khác").trim();
+              const sl = Math.max(0, Number(r[5] || 0));
+              const cap = Math.max(1, Number(r[6] || 25));
+              const gvs = [
+                String(r[11] || "").trim(),
+                String(r[12] || "").trim(),
+                String(r[13] || "").trim(),
+                String(r[14] || "").trim(),
+                String(r[15] || "").trim(),
+                String(r[16] || "").trim(),
+              ];
+              const baseMatch = baseList.find(b => b.name === name && b.sec === sec);
+              monthEntries.push({
+                sec,
+                stt: baseMatch ? baseMatch.stt : (idx + 1),
+                name,
+                sl,
+                cap,
+                gvs,
+              });
+
+              if (sl > 0) {
+                const mm = String(m).padStart(2, "0");
+                const activeGvs = gvs.filter(Boolean);
+                rebuiltOpenClasses.push({
+                  id: "OC-IMP-" + (ocSeq++),
+                  month: m,
+                  sec,
+                  name,
+                  sl,
+                  cap,
+                  teachers: activeGvs.length ? activeGvs : [""],
+                  startDate: `2026-${mm}-05`,
+                  endDate: `2026-${mm}-28`,
+                  xkld: false,
+                  ktx: true,
+                });
+              }
+            });
+
+            if (monthEntries.length) {
+              state.months[String(m)] = monthEntries;
+              importedMonths++;
+            }
+          }
+
+          if (importedMonths === 0) {
+            alert("Không tìm thấy sheet dữ liệu Tháng 1..12 hợp lệ trong file Excel.");
+            return;
+          }
+
+          state.openClasses = rebuiltOpenClasses;
+          render();
+          alert(`Đã cập nhật dữ liệu thành công từ file Excel (${importedMonths} tháng). Bạn có thể bấm "Lưu lên Sheets" để đồng bộ.`);
+        } catch (err) {
+          alert("Lỗi khi đọc file Excel: " + err.message);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+
+
+    function syncOpenClassesToMonths() {
+      // Rebuild monthly sl & gv from openClasses while preserving base cap
+      const baseMonths = JSON.parse(JSON.stringify(DATA.months));
+      Object.keys(baseMonths).forEach(mKey => {
+        baseMonths[mKey].forEach(r => { r.sl = 0; r.gvs = ["", "", "", "", "", ""]; });
+      });
+      (state.openClasses || []).forEach(oc => {
+        const mKey = String(oc.month);
+        const rows = baseMonths[mKey] || [];
+        const found = rows.find(r => r.name === oc.name && r.sec === oc.sec);
+        if (found) {
+          found.sl = Number(found.sl || 0) + Number(oc.sl || 0);
+          const tList = Array.isArray(oc.teachers) ? oc.teachers.filter(Boolean) : [];
+          tList.forEach(t => {
+            if (!found.gvs.includes(t)) {
+              const slot = found.gvs.findIndex(g => !g);
+              if (slot >= 0) found.gvs[slot] = t;
+            }
+          });
+        }
+      });
+      state.months = baseMonths;
+    }
+
+    function renderOpenClass() {
+      let curUser = null;
+      try { curUser = JSON.parse(sessionStorage.getItem(AUTH_SESSION_KEY) || "null"); } catch (e) {}
+      if (!canEditUser(curUser)) {
+        document.getElementById("tabContent").innerHTML = `
+          <div class="readonly-banner" style="display:block;">Chức năng Mở lớp chỉ dành cho tài khoản <strong>admin</strong> và <strong>phuongtt</strong>.</div>
+        `;
+        return;
+      }
+
+      const allCourses = (state.soCap || []).map(c => ({ ...c, sec: "Sơ cấp" }))
+        .concat((state.ngheKhac || []).map(c => ({ ...c, sec: "Nghề khác" })));
+      const courseOpts = allCourses.map(c =>
+        `<option value="${escAttr(c.name)}" data-sec="${escAttr(c.sec)}">${escAttr(c.name)} — ${escAttr(c.sec)}</option>`
+      ).join("");
+      const gvOpts = ['<option value="">-- Chọn giáo viên --</option>'].concat(
+        (state.teachers || DATA.teachers || []).map(t => `<option value="${escAttr(t.name)}">${escAttr(t.name)}</option>`)
+      ).join("");
+      const monthOpts = Array.from({ length: 12 }, (_, i) => i + 1).map(m =>
+        `<option value="${m}" ${m === state.month ? "selected" : ""}>Tháng ${m}</option>`
+      ).join("");
+
+      const allStats = computeAllSummary();
+      const ocList = state.openClasses || [];
+
+      const rowsHtml = ocList.map((oc, idx) => {
+        const teachersText = (Array.isArray(oc.teachers) ? oc.teachers.filter(Boolean) : []).join(", ") || "Chưa phân công";
+        return `
+          <tr>
+            <td class="ctr">${idx + 1}</td>
+            <td class="ctr">Tháng ${oc.month}</td>
+            <td><strong>${escAttr(oc.name)}</strong></td>
+            <td class="ctr">${escAttr(oc.sec || "")}</td>
+            <td class="ctr">${fmt(oc.sl)}</td>
+            <td>${escAttr(teachersText)}</td>
+            <td class="ctr">${escAttr(oc.startDate || "-")}</td>
+            <td class="ctr">${escAttr(oc.endDate || "-")}</td>
+            <td class="ctr">${oc.xkld ? '<span class="badge badge-xkld">XKLD</span>' : '<span class="badge b-none">Thường</span>'}</td>
+            <td class="ctr">${oc.ktx ? '<span class="badge badge-ktx">Có lưu trú</span>' : '<span class="badge b-none">Không</span>'}</td>
+            <td class="ctr" style="white-space:nowrap;">
+              <button type="button" class="edit-sm" data-edit="${idx}">Sửa</button>
+              <button type="button" class="danger-sm" data-del="${idx}">Xóa</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      const xkldRows = ocList.filter(oc => oc && oc.xkld).map((oc, idx) => {
+        const slOc = Number(oc.sl || 0);
+        const capOc = Number(oc.cap || 25);
+        const clsOc = (slOc > 0 && capOc > 0) ? Math.ceil(slOc / capOc) : 0;
+        const meta = getCourseMeta({ sec: oc.sec, name: oc.name });
+        const hpOc = slOc * Number(meta.fee || 0);
+        const ktxOc = oc.ktx ? slOc * Number(state.ktxPrice || 0) : 0;
+        const totOc = hpOc + ktxOc;
+        return `
+          <tr>
+            <td class="ctr">${idx + 1}</td>
+            <td class="ctr">Tháng ${oc.month}</td>
+            <td><strong>${escAttr(oc.name)}</strong></td>
+            <td class="ctr">${fmt(slOc)}</td>
+            <td class="ctr">${fmt(clsOc)}</td>
+            <td class="num">${fmt(hpOc)}</td>
+            <td class="num">${fmt(ktxOc)}</td>
+            <td class="num"><strong>${fmt(totOc)}</strong></td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("tabContent").innerHTML = `
+        <div class="summary-strip">
+          <span class="summary-pill">Tổng lớp đã mở: ${fmt(allStats.totalOpenClasses)} lớp</span>
+          <span class="summary-pill xkld">Lớp XKLD: ${fmt(allStats.totalXkldClasses)} lớp (${fmt(allStats.totalXkldStudents)} HV)</span>
+          <span class="summary-pill ktx">Có lưu trú KTX: ${fmt(allStats.totalKtxClasses)} lớp (${fmt(allStats.totalKtxStudents)} HV)</span>
+        </div>
+
+        <div class="open-class-card">
+          <h3>Mở lớp đào tạo mới</h3>
+          <form id="openClassForm">
+            <div class="open-class-grid">
+              <div class="open-class-field">
+                <label for="ocMonth">Tháng kế hoạch</label>
+                <select id="ocMonth">${monthOpts}</select>
+              </div>
+              <div class="open-class-field" style="grid-column: span 2;">
+                <label for="ocCourse">Ngành / nghề mở lớp</label>
+                <select id="ocCourse">${courseOpts}</select>
+              </div>
+              <div class="open-class-field">
+                <label for="ocStudents">Số lượng học viên</label>
+                <input id="ocStudents" type="number" min="1" value="15" required />
+              </div>
+              <div class="open-class-field">
+                <label for="ocTeacher">Giáo viên giảng dạy</label>
+                <select id="ocTeacher">${gvOpts}</select>
+              </div>
+              <div class="open-class-field">
+                <label for="ocStart">Thời gian khai giảng</label>
+                <input id="ocStart" type="date" value="2026-03-05" required />
+              </div>
+              <div class="open-class-field">
+                <label for="ocEnd">Thời gian kết thúc</label>
+                <input id="ocEnd" type="date" value="2026-03-28" required />
+              </div>
+            </div>
+            <div class="open-class-checks" style="margin-top:12px;justify-content:space-between;">
+              <div style="display:flex;gap:18px;flex-wrap:wrap;">
+                <label><input id="ocXkld" type="checkbox" /> Lớp XKLD (xuất khẩu lao động)</label>
+                <label><input id="ocKtx" type="checkbox" checked /> Lưu trú KTX</label>
+              </div>
+              <button type="submit" class="primary">Mở lớp &amp; đồng bộ tháng</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>STT</th><th>Tháng</th><th>Ngành / nghề</th><th>Hệ</th><th>SL HV</th>
+                <th class="gv-h">Giáo viên giảng dạy</th><th>Khai giảng</th><th>Kết thúc</th>
+                <th>XKLD</th><th class="ktx-h">Lưu trú</th><th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml || '<tr><td colspan="11" class="ctr">Chưa có lớp nào được mở.</td></tr>'}</tbody>
+          </table>
+        </div>
+
+        <div class="xkld-report-card">
+          <h3>THỐNG KÊ CÁC LỚP ĐÀO TẠO XUẤT KHẨU LAO ĐỘNG (XKLD)</h3>
+          <div class="xkld-stats-grid">
+            <div class="r-stat"><div class="r-lbl">Tổng học viên XKLD</div><div class="r-val">${fmt(allStats.totalXkldStudents)} HV</div></div>
+            <div class="r-stat"><div class="r-lbl">Tổng số lớp XKLD</div><div class="r-val">${fmt(allStats.totalXkldClasses)} lớp</div></div>
+            <div class="r-stat accent"><div class="r-lbl">Học phí XKLD</div><div class="r-val">${fmt(allStats.xkldHp)} đ</div></div>
+            <div class="r-stat accent"><div class="r-lbl">Thu lưu trú KTX XKLD</div><div class="r-val">${fmt(allStats.xkldKtx)} đ</div></div>
+            <div class="r-stat purple"><div class="r-lbl">Tổng tiền thu được (XKLD)</div><div class="r-val">${fmt(allStats.xkldTotal)} đ</div></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>STT</th><th>Tháng</th><th>Ngành / nghề</th><th>SL HV</th><th>Số lớp</th>
+                  <th class="ktx-h">Học phí (VNĐ)</th><th class="ktx-h">Thu lưu trú (VNĐ)</th><th>Tổng thu (VNĐ)</th>
+                </tr>
+              </thead>
+              <tbody>${xkldRows || '<tr><td colspan="8" class="ctr">Chưa có lớp XKLD nào được đánh dấu.</td></tr>'}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("openClassForm").onsubmit = (e) => {
+        e.preventDefault();
+        const month = Number(document.getElementById("ocMonth").value || 1);
+        const selCourse = document.getElementById("ocCourse");
+        const name = selCourse.value;
+        const sec = selCourse.options[selCourse.selectedIndex]?.dataset?.sec || "Nghề khác";
+        const sl = Math.max(1, Number(document.getElementById("ocStudents").value || 0));
+        const teacher = document.getElementById("ocTeacher").value;
+        const startDate = document.getElementById("ocStart").value;
+        const endDate = document.getElementById("ocEnd").value;
+        const xkld = !!document.getElementById("ocXkld").checked;
+        const ktx = !!document.getElementById("ocKtx").checked;
+
+        const capDefault = (sec !== "Sơ cấp" && name.toLowerCase().includes("ai")) ? 50 : 25;
+        state.openClasses.push({
+          id: "OC-" + Date.now(),
+          month, sec, name, sl, cap: capDefault,
+          teachers: teacher ? [teacher] : [],
+          startDate, endDate, xkld, ktx
+        });
+        syncOpenClassesToMonths();
+        state.month = month;
+        render();
+      };
+
+      document.querySelectorAll("button[data-edit]").forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.edit);
+          const oc = state.openClasses[idx];
+          if (!oc) return;
+          const modal = document.getElementById("editClassModal");
+      if (!modal) return;
+          const mSel = document.getElementById("editOcMonth");
+          const cSel = document.getElementById("editOcCourse");
+          const tSel = document.getElementById("editOcTeacher");
+          mSel.innerHTML = Array.from({ length: 12 }, (_, i) => i + 1).map(m =>
+            `<option value="${m}" ${m === Number(oc.month) ? "selected" : ""}>Tháng ${m}</option>`
+          ).join("");
+          cSel.innerHTML = courseOpts;
+          cSel.value = oc.name;
+          tSel.innerHTML = gvOpts;
+          tSel.value = (Array.isArray(oc.teachers) && oc.teachers[0]) ? oc.teachers[0] : "";
+          document.getElementById("editOcIdx").value = idx;
+          document.getElementById("editOcStudents").value = oc.sl;
+          document.getElementById("editOcStart").value = oc.startDate || "";
+          document.getElementById("editOcEnd").value = oc.endDate || "";
+          document.getElementById("editOcXkld").checked = !!oc.xkld;
+          document.getElementById("editOcKtx").checked = !!oc.ktx;
+          modal.style.display = "flex";
+        };
+      });
+
+      document.querySelectorAll("button[data-del]").forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.del);
+          state.openClasses.splice(idx, 1);
+          syncOpenClassesToMonths();
+          render();
+        };
+      });
+    }
+
+    const cancelEditOcBtn = document.getElementById("cancelEditOcBtn");
+    if (cancelEditOcBtn) {
+      cancelEditOcBtn.onclick = () => {
+        const m = document.getElementById("editClassModal");
+        if (m) m.style.display = "none";
+      };
+    }
+
+    const editClassForm = document.getElementById("editClassForm");
+    if (editClassForm) {
+      editClassForm.onsubmit = (e) => {
+      e.preventDefault();
+      const idx = Number(document.getElementById("editOcIdx").value);
+      const oc = state.openClasses[idx];
+      if (!oc) return;
+      const month = Number(document.getElementById("editOcMonth").value || 1);
+      const cSel = document.getElementById("editOcCourse");
+      const name = cSel.value;
+      const sec = cSel.options[cSel.selectedIndex]?.dataset?.sec || oc.sec || "Nghề khác";
+      const sl = Math.max(1, Number(document.getElementById("editOcStudents").value || 1));
+      const teacher = document.getElementById("editOcTeacher").value;
+      const startDate = document.getElementById("editOcStart").value;
+      const endDate = document.getElementById("editOcEnd").value;
+      const xkld = !!document.getElementById("editOcXkld").checked;
+      const ktx = !!document.getElementById("editOcKtx").checked;
+
+      oc.month = month;
+      oc.name = name;
+      oc.sec = sec;
+      oc.sl = sl;
+      oc.teachers = teacher ? [teacher] : [];
+      oc.startDate = startDate;
+      oc.endDate = endDate;
+      oc.xkld = xkld;
+      oc.ktx = ktx;
+
+      syncOpenClassesToMonths();
+      document.getElementById("editClassModal").style.display = "none";
+      render();
+      };
+    }
+
+    function render() {
+      const all = computeAllSummary();
+      renderKPIs(all);
+      if (state.tab === "dashboard") renderDashboard(all);
+      else if (state.tab === "months") renderMonths();
+      else if (state.tab === "teachers") renderTeachers(all);
+      else if (state.tab === "courses") renderCourses();
+      else if (state.tab === "openclass") renderOpenClass();
+      else renderDashboard(all);
+      try {
+        const u = JSON.parse(sessionStorage.getItem(AUTH_SESSION_KEY) || "null");
+        if (u) applyAuthUI(u);
+      } catch (e) {}
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.tab = btn.dataset.tab;
+        render();
+      };
+    });
+    document.getElementById("ktxInput").onchange = (e) => {
+      state.ktxPrice = Math.max(0, Number(e.target.value || 0));
+      render();
+    };
+
+    render();
+
+    const urlInput = document.getElementById("sheetsUrlInput");
+    urlInput.value = sheetsApiUrl;
+    urlInput.onchange = (e) => {
+      sheetsApiUrl = e.target.value.trim();
+      localStorage.setItem(SHEETS_STORAGE_KEY, sheetsApiUrl);
+      setSheetsStatus(sheetsApiUrl ? "Sẵn sàng nối Sheets" : "Chưa nối Sheets");
+    };
+    document.getElementById("loadSheetsBtn").onclick = () => {
+      sheetsApiUrl = urlInput.value.trim();
+      localStorage.setItem(SHEETS_STORAGE_KEY, sheetsApiUrl);
+      loadFromSheets(false);
+    };
+    document.getElementById("saveSheetsBtn").onclick = () => {
+      sheetsApiUrl = urlInput.value.trim();
+      localStorage.setItem(SHEETS_STORAGE_KEY, sheetsApiUrl);
+      saveToSheets();
+    };
+
+    // --- Update directly into HTML file (download or GitHub Contents API) ---
+    const GH_CFG_KEY = "tan_thuan_gh_cfg_v1";
+    const GH_TOKEN_SESSION_KEY = "tan_thuan_gh_token_v1";
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function buildUpdatedHtmlString() {
+      const updatedData = Object.assign({}, DATA, {
+        ktx_price: state.ktxPrice,
+        so_cap: state.soCap,
+        nghe_khac: state.ngheKhac,
+        months: state.months,
+        open_classes: state.openClasses,
+        teachers: state.teachers,
+      });
+      const serialized = JSON.stringify(updatedData).replace(/<\/script>/gi, "<\\/script>");
+      const cloneDoc = document.documentElement.cloneNode(true);
+      const ghClone = cloneDoc.querySelector("#githubConfigModal");
+      if (ghClone) ghClone.style.display = "none";
+      const editClone = cloneDoc.querySelector("#editClassModal");
+      if (editClone) editClone.style.display = "none";
+      const currentHtml = "<!DOCTYPE html>\n" + cloneDoc.outerHTML;
+      return currentHtml.replace(
+        /const DATA = \{[\s\S]*?\};/,
+        () => "const DATA = " + serialized + ";"
+      );
+    }
+
+    function openGithubModal() {
+      let curUser = null;
+      try { curUser = JSON.parse(sessionStorage.getItem(AUTH_SESSION_KEY) || "null"); } catch (e) {}
+      if (!canEditUser(curUser)) {
+        alert("Chỉ tài khoản admin và phuongtt mới được phép cập nhật file HTML.");
+        return;
+      }
+      let cfg = { owner: "thephuong85nb", repo: "GDNNTANTHUAN", branch: "main", path: "index.html" };
+      try {
+        const saved = JSON.parse(localStorage.getItem(GH_CFG_KEY) || "null");
+        if (saved && typeof saved === "object") cfg = Object.assign(cfg, saved);
+      } catch (e) {}
+      document.getElementById("ghOwner").value = cfg.owner || "thephuong85nb";
+      document.getElementById("ghRepo").value = cfg.repo || "GDNNTANTHUAN";
+      document.getElementById("ghBranch").value = cfg.branch || "main";
+      document.getElementById("ghPath").value = cfg.path || "index.html";
+      document.getElementById("ghToken").value = sessionStorage.getItem(GH_TOKEN_SESSION_KEY) || "";
+      document.getElementById("ghMessage").value = "Update index.html data (" + new Date().toISOString().slice(0, 19).replace("T", " ") + ")";
+      document.getElementById("githubConfigModal").style.display = "flex";
+    }
+
+    async function pushHtmlToGithub(cfg, token, commitMessage) {
+      const base = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.path.split("/").map(encodeURIComponent).join("/")}`;
+      const headers = {
+        "Authorization": `Bearer ${token}`,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json",
+      };
+
+      let sha = undefined;
+      const getRes = await fetch(`${base}?ref=${encodeURIComponent(cfg.branch)}`, { headers });
+      if (getRes.ok) {
+        const getJson = await getRes.json();
+        if (getJson && getJson.sha) sha = getJson.sha;
+      } else if (getRes.status !== 404) {
+        const errText = await getRes.text();
+        throw new Error(`Không kiểm tra được tệp trên GitHub (${getRes.status}): ${errText}`);
+      }
+
+      const htmlContent = buildUpdatedHtmlString();
+      const body = {
+        message: commitMessage,
+        content: utf8ToBase64(htmlContent),
+        branch: cfg.branch,
+      };
+      if (sha) body.sha = sha;
+
+      const putRes = await fetch(base, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify(body),
+      });
+      if (!putRes.ok) {
+        const errText = await putRes.text();
+        throw new Error(`Cập nhật file HTML thất bại (${putRes.status}): ${errText}`);
+      }
+      return await putRes.json();
+    }
+
+    const pushGhBtn = document.getElementById("pushGithubBtn");
+    if (pushGhBtn) pushGhBtn.onclick = openGithubModal;
+
+    const cancelGhBtn = document.getElementById("cancelGhModalBtn");
+    if (cancelGhBtn) {
+      cancelGhBtn.onclick = () => {
+        document.getElementById("githubConfigModal").style.display = "none";
+      };
+    }
+
+    const dlHtmlBtn = document.getElementById("downloadUpdatedHtmlBtn");
+    if (dlHtmlBtn) {
+      dlHtmlBtn.onclick = () => {
+        const htmlContent = buildUpdatedHtmlString();
+        const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+        const a = document.createElement("a");
+        const pathName = (document.getElementById("ghPath").value || "index.html").split("/").pop() || "index.html";
+        a.href = URL.createObjectURL(blob);
+        a.download = pathName;
+        a.click();
+        setSheetsStatus("Đã tải " + pathName);
+      };
+    }
+
+    const ghForm = document.getElementById("githubConfigForm");
+    if (ghForm) {
+      ghForm.onsubmit = async (e) => {
+        e.preventDefault();
+        let curUser = null;
+        try { curUser = JSON.parse(sessionStorage.getItem(AUTH_SESSION_KEY) || "null"); } catch (e) {}
+        if (!canEditUser(curUser)) {
+          alert("Chỉ tài khoản admin và phuongtt mới được phép cập nhật file HTML.");
+          return;
+        }
+        const cfg = {
+          owner: document.getElementById("ghOwner").value.trim(),
+          repo: document.getElementById("ghRepo").value.trim(),
+          branch: document.getElementById("ghBranch").value.trim() || "main",
+          path: document.getElementById("ghPath").value.trim() || "index.html",
+        };
+        const token = document.getElementById("ghToken").value.trim();
+        const msg = document.getElementById("ghMessage").value.trim() || "Update index.html data";
+        localStorage.setItem(GH_CFG_KEY, JSON.stringify(cfg));
+
+        // If no token entered, fallback to downloading updated HTML file directly
+        if (!token) {
+          const htmlContent = buildUpdatedHtmlString();
+          const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = cfg.path.split("/").pop() || "index.html";
+          a.click();
+          document.getElementById("githubConfigModal").style.display = "none";
+          setSheetsStatus("Đã tải file HTML mới");
+          return;
+        }
+
+        sessionStorage.setItem(GH_TOKEN_SESSION_KEY, token);
+        const btn = document.getElementById("confirmGhPushBtn");
+        const oldTxt = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "Đang cập nhật...";
+        setSheetsStatus("Đang cập nhật HTML...");
+        try {
+          const res = await pushHtmlToGithub(cfg, token, msg);
+          document.getElementById("githubConfigModal").style.display = "none";
+          setSheetsStatus("Đã cập nhật " + cfg.path);
+          alert(`Đã cập nhật dữ liệu lên file HTML (${cfg.path}) thành công. Commit: ${(res.commit && res.commit.sha || "").slice(0, 7)}`);
+        } catch (err) {
+          setSheetsStatus("Lỗi cập nhật HTML", true);
+          alert(err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = oldTxt;
+        }
+      };
+    }
+
+    if (sheetsApiUrl) {
+      setSheetsStatus("Sẵn sàng nối Sheets");
+      loadFromSheets(true);
+    }
+  </script>
+
+
+
+</body></html>
